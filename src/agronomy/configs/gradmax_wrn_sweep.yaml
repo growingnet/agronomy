@@ -1,0 +1,22 @@
+# =============================================================================
+# GradMax reproduction sweep — WRN-28-1 on CIFAR-10 + CIFAR-100, 3 seeds.
+# =============================================================================
+# 2 datasets x 3 seeds = 6 runs. Launch with Hydra multirun:
+#   agronomy --config-name gradmax_wrn_sweep --multirun
+#
+# Runs sequentially by default; on a SLURM cluster add e.g.
+# `hydra/launcher=submitit_slurm` (requires the `slurm` extra).
+# -----------------------------------------------------------------------------
+
+defaults:
+  - gradmax_wrn
+  - _self_
+
+hydra:
+  sweeper:
+    params:
+      dataset_config: cifar10, cifar100
+      general.seed: 0, 1, 2
+
+tracker:
+  experiment_name: "gradmax_wrn_sweep"

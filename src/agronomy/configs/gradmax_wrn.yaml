@@ -1,0 +1,94 @@
+# =============================================================================
+# GradMax reproduction — WideResNet-28-1 on CIFAR-10 / CIFAR-100
+# =============================================================================
+# Reproduces the GradMax "grow all at once" image-classification experiment of
+# Evci et al. (ICLR 2022), Section 4.2 / Table 1, for the WRN-28-1 backbone.
+#
+# Reference implementation this is matched against (github.com/google-research/growneuron):
+#   growneuron/cifar/configs/baseline_small.py   (base HPs)
+#   growneuron/cifar/configs/grow_all_at_once.py (schedule)
+#   growneuron/growers.py::AddGradmax            (init)
+#
+# Run a single cell:
+#   agronomy --config-name gradmax_wrn
+#   agronomy --config-name gradmax_wrn dataset_config=cifar100 general.seed=1
+# Full grid (cifar10/100 x 3 seeds): gradmax_wrn_sweep.yaml
+# Uses the wandb tracker: install the `wandb` extra, or override `tracker=mlflow`.
+# -----------------------------------------------------------------------------
+
+defaults:
+  - config
+  - override dataset_config: cifar10
+  - override model: wrn28_1_dropout       # depth 28 = 6*4+4, 3 stages x 4 basic blocks (true WRN-28-1)
+  - override optimizer: sgd_nesterov       # paper code: SGD + Nesterov momentum
+  - override lr_scheduler: cosine_annealing
+  - override growing: gradmax
+  - override early_stopping: no_early_stopping
+  - override metric: multiclass_accuracy
+  - override loss: cross_entropy_loss
+  - override tracker: wandb
+  - _self_
+
+general:
+  seed: 0
+
+dataset_config:
+  # Paper protocol: train on the full 50k training set and report test accuracy.
+  # (Set to e.g. 0.05 only if you want a held-out validation set for model
+  # selection; that would shrink the train set and change steps/epoch.)
+  split_train_val: 0.0
+
+model:
+  reduction_factor: 0.25                    # seed = 1/4-width WRN-28-1 (paper: block_width_multiplier=0.25)
+  activation: relu_derivative_one_at_zero   # sigma'(0)=1 -> gradient reaches the zero-init incoming
+                                            # weights (paper's "relu1"); REQUIRED by GradMax.
+  dropout_rate: 0.0                         # canonical WRN-28-1 / paper reference use no dropout
+  normalization: null
+
+optimizer:
+  # Paper sweep result (Sec 4.2): lr=0.1 for Wide-ResNet (lr=0.05 for VGG),
+  # reused for ALL methods.
+  lr: 0.1
+  momentum: 0.9
+  nesterov: true
+  # Paper code uses a TF L2 regulariser with l2_coef=2e-4. TF adds l2*||w||^2 to
+  # the loss (grad 2*l2*w); PyTorch `weight_decay=wd` adds wd*w to the grad, so
+  # the equivalent is wd = 2*l2_coef = 4e-4 (the main.py docstring warns about
+  # exactly this l2-vs-weight-decay mismatch).
+  weight_decay: 4.0e-4
+
+lr_scheduler:
+  scheduler_object:
+    # Cosine decay over the whole run. At `epoch` granularity the scheduler
+    # advances once per SGD step (NOT on growth steps), so T_max must equal the
+    # number of SGD steps = growth_warmup_steps + growth_steps_per_layer*ceil(...)
+    # + training_steps_after_growth = 26 + 12*7 + 104 = 214. If T_max < that,
+    # CosineAnnealingLR turns back UP after T_max. Keep this in sync with the
+    # schedule block below.
+    T_max: 214
+    eta_min: 0.0      # paper cosine uses alpha=0
+
+growing:
+  # gradmax.yaml hardcodes planned_growing_steps: 10 (stale). It must equal the
+  # number of growth events so the 1/4-width seed reaches full width.
+  planned_growing_steps: ${schedule.growth_steps_per_layer}
+  normalization:
+    # New outgoing-weight norm = gradmax_scale * mean(||W_i||). Paper uses 0.5
+    # (Sec 4.2 ablation: robust for scale >= 0.5). Forwarded to
+    # normalize_optimal_updates by agronomy.perform_growth_step.select_and_normalize_extension.
+    gradmax_scale: 0.5
+
+schedule:
+  # GradMax "grow all at once": every growth event grows all growable block-hidden
+  # convolutions simultaneously. Step counts below mirror grow_all_at_once.py
+  # (start_iteration=10000, update_frequency=2500, n_growth_steps=12) translated
+  # to epochs at batch 128 on 50k images (~391 steps/epoch).
+  layer_order: [-1]                # -1 = grow ALL growable layers in one event
+  growth_warmup_steps: 26          # ~10k SGD steps before the first growth (10000/391 ~= 26)
+  epochs_between_growth: 6.4        # ~2500 SGD steps between growth events (2500/391 ~= 6.4)
+  growth_steps_per_layer: 12        # 12 growth events
+  training_steps_after_growth: 104  # train to ~200 epochs total after the last growth
+
+tracker:
+  experiment_name: "gradmax-reproduction"
+  run_name: "WRN-28-1-${dataset_config.name}-seed${general.seed}"

@@ -1,0 +1,57 @@
+name: Docs
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number }}-${{ github.event.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build_docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install the package and the doc tools
+        run: uv sync --locked --all-extras --no-default-groups --group doc
+
+      - name: Build docs (warnings are errors)
+        run: uv run --no-sync make -C docs html SPHINXOPTS="-W --keep-going"
+
+      - name: Upload docs artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: DocumentationHTML
+          path: docs/build/html/
+
+  deploy_gh_pages:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    needs: build_docs
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download docs artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: DocumentationHTML
+          path: docs/build/html/
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./docs/build/html

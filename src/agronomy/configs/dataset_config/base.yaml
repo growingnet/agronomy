@@ -1,0 +1,2 @@
+path: "${paths.data_dir}"
+split_train_val: 0.05

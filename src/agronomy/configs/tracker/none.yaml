@@ -1,0 +1,5 @@
+# Tracking disabled. Metrics/params/tags/artifacts are dropped; the model is
+# still written to the Hydra run dir (same path as the WandB backend).
+backend: none
+
+model_save_format: full   # full (torch.save(model)) | mlflow | state_dict

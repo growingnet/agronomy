@@ -1,0 +1,29 @@
+.. _whats_new:
+
+.. currentmodule:: agronomy
+
+What's new
+==========
+
+.. NOTE: there are 3 separate sections for changes, based on type:
+
+- "Enhancements" for new features
+- "Bugs" for bug fixes
+- "API changes" for backward-incompatible changes
+
+.. _current:
+
+Develop branch
+--------------
+
+Enhancements
+~~~~~~~~~~~~
+
+- Initial package structure, port of the internal ``hydra_script`` train-and-grow
+  experiments (Théo Rudkiewicz).
+
+Bugs
+~~~~
+
+API changes
+~~~~~~~~~~~

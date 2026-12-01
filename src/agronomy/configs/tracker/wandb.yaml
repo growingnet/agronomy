@@ -1,0 +1,15 @@
+# Weights & Biases tracking backend.
+backend: wandb
+
+experiment_name: "growing-network"   # -> wandb "project"
+run_name: null                        # -> wandb run name (null = auto)
+entity: null                          # wandb team/user; null = default
+mode: online                          # online | offline | disabled
+log_system_metrics: true              # wandb logs system metrics automatically
+upload_small_artifacts: true          # config.yaml + growth schedule may upload
+model_save_format: full               # full (torch.save(model)) | mlflow | state_dict
+
+# API key (only used in `online` mode). Prefer the env var; api_key_file is an
+# optional fallback that MUST point at a gitignored path (never commit a key).
+api_key_env: WANDB_KEY                # env var holding the key
+api_key_file: null                    # optional path to a gitignored yaml/text file

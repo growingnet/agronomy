@@ -1,0 +1,5 @@
+# EEG CNN with a growing linear head, EEG use case.
+# Requires the `eeg` dependency group (use_cases/eeg): `uv sync --group eeg`.
+_target_: agronomy_eeg.eeg_model.build_eeg_model
+initial_last_layer_size: 256
+activation: leaky_relu

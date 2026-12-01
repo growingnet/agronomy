@@ -1,0 +1,33 @@
+# StarVEP EEG recordings (dry electrodes), EEG use case.
+# Requires the `eeg` dependency group (use_cases/eeg): `uv sync --group eeg`.
+name: dry-ricker
+path: "${paths.data_dir}/Dry_Ricker/"
+fmin: 1
+fmax: 40
+window_size: 0.35
+sample_freq: 500
+fps: 60
+timewise: time_sample
+n_class: 5
+ncal : 4
+participant: "P1"
+pretrain: False
+split_train_val: 0.05  # hardcoded validation split
+balanced_accuracy: true
+
+# Returns the (train, val, test) datasets; agronomy builds the DataLoaders.
+split_factory:
+  _target_: agronomy_eeg.get_dataloader.get_dataset
+  _convert_: all
+  config:
+    path: ${dataset_config.path}
+    fmin: ${dataset_config.fmin}
+    fmax: ${dataset_config.fmax}
+    window_size: ${dataset_config.window_size}
+    sample_freq: ${dataset_config.sample_freq}
+    fps: ${dataset_config.fps}
+    timewise: ${dataset_config.timewise}
+    n_class: ${dataset_config.n_class}
+    ncal: ${dataset_config.ncal}
+    participant: ${dataset_config.participant}
+  device: cpu  # unused: the tensors are created on CPU

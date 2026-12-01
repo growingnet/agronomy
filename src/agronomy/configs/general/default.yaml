@@ -1,0 +1,7 @@
+# General settings
+device: cuda
+generate_schedule: true
+num_workers: 4
+seed: 0  # If null, a random seed will be generated
+batch_size: 128
+torch_backends_cuda_preferred_linalg_library: Default  # Options: Magma, Default, Cusolver

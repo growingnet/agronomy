@@ -1,0 +1,6 @@
+# Hydra output directories, under `paths.output_dir` ($AGRONOMY_OUTPUT_DIR).
+run:
+  dir: ${paths.output_dir}/hydra_outputs/outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+sweep:
+  dir: ${paths.output_dir}/hydra_outputs/multirun/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  subdir: ${hydra.job.num}

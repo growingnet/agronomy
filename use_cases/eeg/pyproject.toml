@@ -1,0 +1,26 @@
+[project]
+name = "agronomy-eeg"
+version = "0.0.0"
+description = "Temporary copy of the StarVEP EEG code used by the agronomy EEG use case"
+authors = [
+    { name = "Théo Rudkiewicz" },
+    { name = "Sébastien Velut" },
+]
+requires-python = ">=3.11"
+dependencies = [
+    "gromo",
+    "torch",
+    "numpy",
+    "omegaconf",
+    "scikit-learn",
+    "mne>=1.11.0,<1.12",  # 1.13 rejects the StarVEP event ids (STLDataLoader.get_epochs)
+    "pyriemann>=0.10",
+    "imbalanced-learn>=0.14.1",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agronomy_eeg"]

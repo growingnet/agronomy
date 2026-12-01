@@ -1,0 +1,56 @@
+default_language_version:
+  python: python3
+
+exclude: '.*svg$|.*ipynb$|.*png$'
+
+# Versions pinned here are the single source of truth for ruff, pydoclint and
+# codespell (kept up to date by Dependabot). ty runs from the project environment
+# (`uv run ty check`, version locked in uv.lock) because it must resolve the
+# imports of torch, gromo, ...; see .github/workflows/ty.yml.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - name: Don't commit on `main` branch
+        id: no-commit-to-branch
+        args:
+          - --branch
+          - main
+      - id: check-executables-have-shebangs
+      - id: check-toml
+      - id: check-yaml
+      - id: check-docstring-first
+      - id: check-added-large-files
+        exclude: ^uv\.lock$
+      - id: end-of-file-fixer
+        exclude: ^LICENSE$
+      - id: trailing-whitespace
+        exclude: ^LICENSE$
+      - id: check-case-conflict
+      - id: mixed-line-ending
+      - id: forbid-new-submodules
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.3
+    hooks:
+      - id: ruff-check
+        args: ["--fix", "--output-format=full"]
+      - id: ruff-format
+
+  - repo: https://github.com/jsh9/pydoclint
+    rev: 0.12.0
+    hooks:
+      - id: pydoclint
+        args: ["--config=pyproject.toml"]
+        exclude: ^(docs|tests|use_cases)/
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
+        args:
+          - --quiet-level=2
+          - --ignore-words-list=fo
+        exclude_types: [csv, json, svg]
+        # use_cases/eeg: temporary verbatim copy of external code.
+        exclude: ^LICENSE$|^uv\.lock$|^use_cases/eeg/src/

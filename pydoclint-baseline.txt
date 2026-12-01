@@ -1,0 +1,85 @@
+src/agronomy/aux_train_and_grow.py
+    DOC001: Class `EarlyStopping`: Potential formatting errors in docstring. Error message: Unsupported numpy docstring section: "Methods"
+    DOC301: Class `EarlyStopping`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC001: Function/method `__init__`: Potential formatting errors in docstring. Error message: Unsupported numpy docstring section: "Methods" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC105: Function `log_layers_metrics`: Argument names match, but type hints in these args do not match: prefix, logger
+    DOC203: Function `create_dataloaders` return type(s) in docstring not consistent with the return annotation. Return annotation has 5 type(s); docstring return section has 1 type(s).
+    DOC501: Function `create_dataloaders` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `create_dataloaders` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+    DOC107: Function `initialize_model`: The option `--arg-type-hints-in-signature` is `True` but not all args in the signature have type hints
+    DOC105: Function `initialize_model`: Argument names match, but type hints in these args do not match: input_shape
+    DOC203: Function `initialize_model` return type(s) in docstring not consistent with the return annotation. Return annotation has 0 type(s); docstring return section has 1 type(s).
+    DOC203: Function `generate_growth_schedule_if_needed` return type(s) in docstring not consistent with the return annotation. Return annotation has 0 type(s); docstring return section has 1 type(s).
+    DOC501: Function `generate_growth_schedule_if_needed` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `generate_growth_schedule_if_needed` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+    DOC105: Function `resolve_batch_limit`: Argument names match, but type hints in these args do not match: config_fallback
+    DOC501: Function `resolve_batch_limit` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `resolve_batch_limit` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+    DOC107: Function `perform_training_step`: The option `--arg-type-hints-in-signature` is `True` but not all args in the signature have type hints
+    DOC105: Function `perform_training_step`: Argument names match, but type hints in these args do not match: train_loader, loss_function_train, top_1_accuracy, batch_limit
+    DOC501: Function `perform_training_step` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `perform_training_step` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError'].
+    DOC105: Function `log_git_commit_repo`: Argument names match, but type hints in these args do not match: repo_path, repo_name, tag_dict
+    DOC203: Function `log_git_commit_repo` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['dict[str, str]']; docstring return section types: ['dict']
+    DOC105: Function `log_git_commit`: Argument names match, but type hints in these args do not match: tag_dict
+    DOC203: Function `log_git_commit` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['dict[str, str]']; docstring return section types: ['dict']
+--------------------
+src/agronomy/create_growth_schedule.py
+    DOC101: Function `_coerce_growth_size`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_coerce_growth_size`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [growth_size: GrowthSizeInput].
+    DOC203: Function `_coerce_growth_size` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 5 type(s).
+    DOC503: Function `_resolve_neurons_to_add` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['UserWarning', 'ValueError']. Raised exceptions in the body: ['ValueError'].
+    DOC105: Function `generate_schedule`: Argument names match, but type hints in these args do not match: layer_order, growth_size
+    DOC501: Function `generate_schedule` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `generate_schedule` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+src/agronomy/data_handling/datasets.py
+    DOC105: Function `get_dataloaders`: Argument names match, but type hints in these args do not match: splits
+--------------------
+src/agronomy/data_handling/utils.py
+    DOC105: Function `make_dataloader`: Argument names match, but type hints in these args do not match: batch_size, shuffle, num_workers, device, seed, drop_last
+--------------------
+src/agronomy/line_search.py
+    DOC101: Function `line_search`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `line_search`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [mask: dict].
+--------------------
+src/agronomy/metrics.py
+    DOC501: Method `MetricTracker.update` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `MetricTracker.update` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError'].
+    DOC501: Method `MetricTracker.__call__` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `MetricTracker.__call__` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError'].
+    DOC107: Method `MetricTracker.extra_logs`: The option `--arg-type-hints-in-signature` is `True` but not all args in the signature have type hints
+    DOC105: Method `MetricTracker.extra_logs`: Argument names match, but type hints in these args do not match: logger
+    DOC301: Class `TopKAccuracy`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC301: Class `BalancedTopKAccuracy`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC107: Method `BalancedTopKAccuracy.extra_logs`: The option `--arg-type-hints-in-signature` is `True` but not all args in the signature have type hints
+    DOC105: Method `BalancedTopKAccuracy.extra_logs`: Argument names match, but type hints in these args do not match: logger
+    DOC301: Class `BinaryClassificationMetrics`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC107: Method `BinaryClassificationMetrics.extra_logs`: The option `--arg-type-hints-in-signature` is `True` but not all args in the signature have type hints
+    DOC105: Method `BinaryClassificationMetrics.extra_logs`: Argument names match, but type hints in these args do not match: logger
+    DOC201: Method `BinaryClassificationMetrics.extra_logs` does not have a return section in docstring
+--------------------
+src/agronomy/perform_growth_step.py
+    DOC107: Function `perform_growth_step`: The option `--arg-type-hints-in-signature` is `True` but not all args in the signature have type hints
+    DOC105: Function `perform_growth_step`: Argument names match, but type hints in these args do not match: growth_schedule_step, dataloader, loss_function_growth, loss_function_train, top_1_accuracy, metric_prefix
+    DOC501: Function `perform_growth_step` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `perform_growth_step` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+src/agronomy/tracking/__init__.py
+    DOC201: Function `make_tracker` does not have a return section in docstring
+    DOC203: Function `make_tracker` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `make_tracker` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `make_tracker` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['KeyError', 'ValueError'].
+--------------------
+src/agronomy/tracking/base.py
+    DOC101: Function `save_model_to_run_dir`: Docstring contains fewer arguments than in function signature.
+    DOC107: Function `save_model_to_run_dir`: The option `--arg-type-hints-in-signature` is `True` but not all args in the signature have type hints
+    DOC103: Function `save_model_to_run_dir`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [device: , logger: logging.Logger, model: torch.nn.Module, name: str, run_dir: Path | None, sample_input: torch.Tensor].
+    DOC201: Function `save_model_to_run_dir` does not have a return section in docstring
+    DOC203: Function `save_model_to_run_dir` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `save_model_to_run_dir` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `save_model_to_run_dir` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+src/agronomy/utils.py
+    DOC105: Function `set_random_seeds`: Argument names match, but type hints in these args do not match: cudnn_deterministic, cudnn_benchmark
+--------------------

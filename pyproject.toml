@@ -1,0 +1,223 @@
+[project]
+name = "agronomy"
+dynamic = ["version"]
+authors = [
+    { name = "Théo Rudkiewicz" },
+]
+description = "Hydra-configured train-and-grow experiments for growing neural networks with GroMo"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+keywords = ["pytorch", "deep learning", "growing neural networks", "hydra", "experiments"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# The final list is set by what the ported code imports (plan, D8).
+dependencies = [
+    "gromo",
+    "torch",
+    "torchvision",
+    "torchmetrics",
+    "numpy",
+    "hydra-core>=1.3.2",
+    "omegaconf",
+    "mlflow>=3.18",  # `serialization_format` of mlflow.pytorch.save_model
+    "psutil",  # MLflow system metrics (`tracker.log_system_metrics`)
+    "pyyaml",
+    "deprecated",
+]
+
+[project.optional-dependencies]
+wandb = ["wandb>=0.17"]
+slurm = ["hydra-submitit-launcher>=1.2.0"]
+
+[project.scripts]
+agronomy = "agronomy.train_and_grow:main"
+
+[project.urls]
+Homepage = "https://github.com/TheoRudkiewicz/agronomy"
+Source = "https://github.com/TheoRudkiewicz/agronomy"
+Issues = "https://github.com/TheoRudkiewicz/agronomy/issues"
+
+# Development-only groups: never published (PEP 735).
+[dependency-groups]
+test = [
+    "pytest>=8",
+    "pytest-cov>=6",
+]
+# ruff, pydoclint and codespell are pinned in .pre-commit-config.yaml
+# (`uv run pre-commit run --all-files`); ty is pinned here, through uv.lock.
+dev = [
+    { include-group = "test" },
+    "pre-commit>=4",
+    "ty",
+]
+doc = [
+    "sphinx>=8",
+    "pydata-sphinx-theme",
+    "numpydoc",
+    "sphinx-design",
+    "sphinx-copybutton",
+    "myst-parser",
+]
+# Use cases that need their own code (see use_cases/README.md).
+eeg = ["agronomy-eeg"]
+
+[tool.uv.workspace]
+members = ["use_cases/*"]
+
+[tool.uv.sources]
+# Latest gromo main. The published metadata only says "gromo" (PyPI).
+gromo = { git = "https://github.com/growingnet/gromo", branch = "main" }
+agronomy-eeg = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/agronomy/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agronomy"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/agronomy", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.coverage.run]
+branch = true
+source = ["agronomy"]
+
+[tool.coverage.report]
+exclude_also = [
+    "def __repr__",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+    "@(abc\\.)?abstractmethod",
+]
+
+[tool.ruff]
+line-length = 90
+target-version = "py311"
+
+[tool.ruff.lint]
+# Same rule set as gromo.
+select = [
+    "BLE",   # blind except
+    "B",     # flake8-bugbear
+    "A",     # flake8-builtins
+    "COM",   # flake8-commas
+    "C4",    # flake8-comprehensions
+    "FA",    # flake8-future-annotations
+    "ICN",   # flake8-import-conventions
+    "PIE",   # flake8-pie
+    "PYI",   # flake8-pyi
+    "F",     # Pyflakes
+    "SIM",   # flake8-simplify
+    "TC",    # flake8-type-checking
+    "ARG",   # flake8-unused-arguments
+    "N",     # pep8-naming
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "I",     # isort
+    "RUF",   # Ruff-specific rules
+    "D",     # pydocstyle
+]
+ignore = [
+    "ANN401",  # Dynamically typed expressions (Any) are disallowed
+    "COM812",  # Trailing comma missing (conflicts with formatter)
+    "COM819",  # Trailing comma prohibited (conflicts with formatter)
+    "C408",    # can initialise dict with dict(...)
+    "SIM102",  # forces non-nested if statements
+    "SIM108",  # leads to decrease the actual coverage
+    "SIM117",  # nested with statements
+    "N802",    # function name should be lowercase
+    "N803",    # argument name should be lowercase
+    "N806",    # variable name should be lowercase
+    "E731",    # do not assign a lambda expression, use a def
+    "E501",    # line too long
+    "B007",    # loop control variable not used within the loop body
+    "B008",    # call in default argument
+    "B028",    # no explicit stacklevel
+    "B006",    # mutable argument as default
+    "B018",    # useless expression
+    "D100", "D105", "D200", "D205", "D400", "D401",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["ARG", "D"]
+"**/__init__.py" = ["F401"]
+"docs/**/*.py" = ["ARG", "D", "A", "BLE", "ICN"]
+# Temporary copy of external EEG code (use_cases/README.md): style only.
+"use_cases/**/*.py" = ["D", "N", "ARG", "BLE", "B", "SIM", "C4", "RUF", "A", "E741", "F403", "F841"]
+# Code moved verbatim from the internal hydra_script: style debt to clean up in a
+# dedicated pass (missing docstrings, unused arguments kept for API stability,
+# deliberate broad excepts around tracking, TYPE_CHECKING imports, zip strict).
+# Remove a file from this list once it is cleaned.
+"src/agronomy/{aux_train_and_grow,create_growth_schedule,line_search,metrics,mlflow_tools,models,perform_growth_step,train_and_grow}.py" = [
+    "D1", "ARG", "BLE001", "TC", "B905", "SIM101", "SIM103", "PYI034",
+]
+"src/agronomy/{data_handling,tracking}/*.py" = [
+    "D1", "ARG", "BLE001", "TC", "B905", "SIM101", "SIM103", "PYI034",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.ruff.lint.isort]
+lines-after-imports = 2
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["src", "tests"]
+
+# Code moved verbatim from the internal hydra_script: type debt to clean up in a
+# dedicated pass. Remove a file from this list once it is cleaned.
+[[tool.ty.overrides]]
+include = [
+    "src/agronomy/aux_train_and_grow.py",
+    "src/agronomy/create_growth_schedule.py",
+    "src/agronomy/data_handling/datasets.py",
+    "src/agronomy/line_search.py",
+    "src/agronomy/metrics.py",
+    "src/agronomy/models.py",
+    "src/agronomy/perform_growth_step.py",
+    "src/agronomy/tracking/mlflow_tracker.py",
+    "src/agronomy/tracking/wandb_tracker.py",
+    "src/agronomy/train_and_grow.py",
+]
+
+[tool.ty.overrides.rules]
+invalid-argument-type = "ignore"
+invalid-assignment = "ignore"
+missing-union-attribute = "ignore"
+not-callable = "ignore"
+missing-attribute = "ignore"
+unused-type-ignore-comment = "ignore"
+unsupported-operator = "ignore"
+incompatible-method-override = "ignore"
+
+[tool.pydoclint]
+style = "numpy"
+exclude = "^(docs|tests|use_cases)/"
+# Docstring debt of the code moved from the internal hydra_script: only new
+# violations fail. Fixed violations are dropped from the file automatically.
+baseline = "pydoclint-baseline.txt"

@@ -1,0 +1,76 @@
+# =============================================================================
+# GradMax reproduction — VGG-11 on CIFAR-10 / CIFAR-100
+# =============================================================================
+# Same experiment as gradmax_wrn.yaml (Evci et al., ICLR 2022, Section 4.2),
+# for the VGG-11 backbone. The reference implementation
+# (github.com/google-research/growneuron) uses the same growth schedule for VGG
+# (growneuron/cifar/configs/grow_all_at_once_vgg.py) and lr=0.05
+# (growneuron/cifar/configs/baseline_small_vgg.py); everything else matches
+# gradmax_wrn.yaml.
+#
+# Known deviation: the paper's VGG-11 has no MaxPool (it downsamples with
+# stride-2 convolutions); gromo's VGG uses MaxPool.
+#
+# Run a single cell:
+#   agronomy --config-name gradmax_vgg
+#   agronomy --config-name gradmax_vgg dataset_config=cifar100 general.seed=1
+# Uses the wandb tracker: install the `wandb` extra, or override `tracker=mlflow`.
+# -----------------------------------------------------------------------------
+
+defaults:
+  - config
+  - override dataset_config: cifar10
+  - override model: vgg11
+  - override optimizer: sgd_nesterov       # paper code: SGD + Nesterov momentum
+  - override lr_scheduler: cosine_annealing
+  - override growing: gradmax
+  - override early_stopping: no_early_stopping
+  - override metric: multiclass_accuracy
+  - override loss: cross_entropy_loss
+  - override tracker: wandb
+  - _self_
+
+general:
+  seed: 0
+
+dataset_config:
+  # Paper protocol: train on the full 50k training set and report test accuracy.
+  split_train_val: 0.0
+
+model:
+  reduction_factor: 0.25                    # seed = 1/4-width VGG-11 (paper: width_multiplier=0.25)
+  activation: relu_derivative_one_at_zero   # sigma'(0)=1 -> gradient reaches the zero-init incoming
+                                            # weights (paper's "relu1"); REQUIRED by GradMax.
+
+optimizer:
+  # Paper sweep result (Sec 4.2): lr=0.05 for VGG (lr=0.1 for Wide-ResNet).
+  lr: 0.05
+  momentum: 0.9
+  nesterov: true
+  # TF l2_coef=2e-4 (gradient 2*l2*w) <=> PyTorch weight_decay=4e-4.
+  weight_decay: 4.0e-4
+
+lr_scheduler:
+  scheduler_object:
+    # T_max = number of SGD steps = 26 + 12*7 + 104 = 214 (see gradmax_wrn.yaml).
+    T_max: 214
+    eta_min: 0.0      # paper cosine uses alpha=0
+
+growing:
+  # Must equal the number of growth events so the 1/4-width seed reaches full width.
+  planned_growing_steps: ${schedule.growth_steps_per_layer}
+  normalization:
+    # New outgoing-weight norm = gradmax_scale * mean(||W_i||) (paper: 0.5).
+    gradmax_scale: 0.5
+
+schedule:
+  # GradMax "grow all at once" (same schedule as gradmax_wrn.yaml).
+  layer_order: [-1]                # -1 = grow ALL growable layers in one event
+  growth_warmup_steps: 26          # ~10k SGD steps before the first growth
+  epochs_between_growth: 6.4        # ~2500 SGD steps between growth events
+  growth_steps_per_layer: 12        # 12 growth events
+  training_steps_after_growth: 104  # train to ~200 epochs total after the last growth
+
+tracker:
+  experiment_name: "gradmax-reproduction"
+  run_name: "VGG-11-${dataset_config.name}-seed${general.seed}"

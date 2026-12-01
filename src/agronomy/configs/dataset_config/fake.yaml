@@ -1,0 +1,27 @@
+# Random images (torchvision FakeData): no download, for tests and quick checks.
+defaults:
+  - base
+  - _self_
+
+name: fake
+num_classes: 10
+cutmix_prob: 0.0
+
+dataset:
+  _target_: torchvision.datasets.FakeData
+  image_size: [3, 8, 8]
+  num_classes: ${dataset_config.num_classes}
+
+sources:
+  train:
+    extra_args:
+      size: 256
+      random_offset: 0
+  test:
+    extra_args:
+      size: 64
+      random_offset: 100000
+
+transforms:
+  standard:
+    _target_: torchvision.transforms.ToTensor

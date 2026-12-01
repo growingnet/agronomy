@@ -1,0 +1,23 @@
+name: Check What's New Changes
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number }}-${{ github.event.ref }}
+  cancel-in-progress: true
+
+# A pull request must add an entry to docs/source/whats_new.rst, unless it has the
+# `no changelog` label.
+on:
+  pull_request:
+    types: [ assigned, opened, synchronize, reopened, labeled, unlabeled ]
+    branches:
+      - '*'
+
+permissions:
+  contents: read
+
+jobs:
+  check-whats-new:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: tarides/changelog-check-action@v4
+        with:
+          changelog: docs/source/whats_new.rst

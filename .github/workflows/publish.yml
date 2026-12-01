@@ -1,0 +1,97 @@
+name: Publish to PyPI
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+# Publication uses PyPI trusted publishing (OIDC): no API token is stored.
+# - A published GitHub release uploads to PyPI, after approval of the `pypi`
+#   environment. The release tag must match the package version (e.g. v0.1.0).
+# - A manual run (workflow_dispatch) uploads to TestPyPI, as a dry run.
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+
+      # --no-sources: build exactly what PyPI users get (without [tool.uv.sources]).
+      - name: Build sdist and wheel
+        run: uv build --no-sources
+
+      - name: Check that the release tag matches the package version
+        if: github.event_name == 'release'
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [ ! -f "dist/agronomy-${version}.tar.gz" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match the package version"
+            ls dist
+            exit 1
+          fi
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/agronomy
+    permissions:
+      id-token: write  # trusted publishing
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Publish
+        run: >
+          uv publish --trusted-publishing always
+          --publish-url https://test.pypi.org/legacy/
+          --check-url https://test.pypi.org/simple/
+
+  publish-pypi:
+    name: Publish to PyPI
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/agronomy
+    permissions:
+      id-token: write  # trusted publishing
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Publish
+        run: uv publish --trusted-publishing always

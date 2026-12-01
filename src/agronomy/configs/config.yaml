@@ -1,0 +1,28 @@
+# Main configuration file for train_and_grow.py
+# This file uses Hydra's defaults list to compose the configuration
+
+defaults:
+  - dataset_config: mnist
+  - early_stopping: accuracy
+  - general: default
+  - growing: fogro
+  - hydra: default_paths
+  - line_search: default
+  - loss: cross_entropy_loss
+  - lr_scheduler: constant
+  - metric: multiclass_accuracy
+  - tracker: mlflow
+  - model: resnet_mini
+  - optimizer: sgd
+  - schedule: default
+  - _self_
+
+# Where datasets are read from / downloaded to, and where outputs (Hydra run
+# directories, MLflow store) are written. Set them with environment variables.
+paths:
+  data_dir: ${oc.env:AGRONOMY_DATA_DIR,./data}
+  output_dir: ${oc.env:AGRONOMY_OUTPUT_DIR,./outputs}
+
+# Training parameters
+training:
+  training_threshold: null  # Stop training when loss is below this (null = disabled)

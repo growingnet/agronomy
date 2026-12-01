@@ -1,0 +1,7 @@
+# Weights & Biases, offline mode — for SLURM nodes without internet.
+# Writes locally; sync later with `wandb sync <run_dir>/wandb/offline-run-*`.
+defaults:
+  - wandb
+  - _self_
+
+mode: offline
