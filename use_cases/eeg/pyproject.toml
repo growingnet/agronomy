@@ -13,7 +13,7 @@ dependencies = [
     "numpy",
     "omegaconf",
     "scikit-learn",
-    "mne>=1.11.0,<1.12",  # 1.13 rejects the StarVEP event ids (STLDataLoader.get_epochs)
+    "mne>=1.11.0,<1.14",  # 1.13 rejects the StarVEP event ids (STLDataLoader.get_epochs)
     "pyriemann>=0.10",
     "imbalanced-learn>=0.14.1",
 ]
