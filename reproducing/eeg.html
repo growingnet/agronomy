@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>EEG: growing the classification head for inter-subject variability &#8212; Agronomy 0.1.0.dev0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=965fac30"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reproducing/eeg';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Contributing to Agronomy" href="../contributing.html" />
+    <link rel="prev" title="GradMax on CIFAR-10/100" href="gradmax.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0.dev0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Agronomy 0.1.0.dev0 documentation</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Reproducing published experiments
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../whats_new.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/growingnet/agronomy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Reproducing published experiments
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../whats_new.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/growingnet/agronomy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="gradmax.html">GradMax on CIFAR-10/100</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">EEG: growing the classification head</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Reproducing published experiments</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">EEG: growing the classification head for inter-subject variability</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="eeg-reproduction">
+<span id="eeg-growing-the-classification-head-for-inter-subject-variability"></span><h1>EEG: growing the classification head for inter-subject variability<a class="headerlink" href="#eeg-reproduction" title="Link to this heading">#</a></h1>
+<p>This page reproduces the EEG experiments of</p>
+<blockquote>
+<div><p>S. Velut, S. Douka, T. Rudkiewicz, et al. <em>Tackling brain signal inter-subject
+variability with adaptive neural architectures.</em> IJCNN 2026.
+<a class="reference external" href="https://hal.science/hal-05752385">hal-05752385</a>.</p>
+</div></blockquote>
+<p>The paper decodes code-modulated visual evoked potentials (c-VEP) recorded with dry
+EEG electrodes. It keeps a CNN backbone with a fixed architecture and grows only its
+classification head during training, so that each participant gets a head of its own
+size. Two configs ship with agronomy:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">eeg_full</span></code>: the fixed <strong>CNN</strong> of the paper (head of width 256, no growth);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">eeg_growth</span></code>: the <strong>GLL-CNN</strong> of the paper (growing linear layers: the head starts
+with 10 hidden neurons and grows by first-order growth).</p></li>
+</ul>
+<p>The other models of the paper (DAG-CNN, TS-LDA, GREEN) are not shipped.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The full sweeps described below have not been run with agronomy yet. The numbers in
+<a class="reference internal" href="#eeg-paper-results"><span class="std std-ref">Results reported in the paper</span></a> are the paper’s.</p>
+</div>
+<section id="what-is-reproduced">
+<h2>What is reproduced<a class="headerlink" href="#what-is-reproduced" title="Link to this heading">#</a></h2>
+<section id="task-and-data">
+<h3>Task and data<a class="headerlink" href="#task-and-data" title="Link to this heading">#</a></h3>
+<p>The dataset is the dry-electrode burst c-VEP dataset of ISAE-SUPAERO (reference [27]
+of the paper), with the “Ricker patch” stimuli: 24 participants, <span class="math notranslate nohighlight">\(N_c = 8\)</span> dry
+electrodes over occipital and parieto-occipital sites, sampled at 500 Hz. In each
+trial, five targets flicker, each following its own aperiodic binary code (one bit
+per frame of the 60 Hz screen), and the participant attends to the cued target for
+2.2 s. Each participant performed 15 blocks of 5 trials (one trial per target), so 75
+trials.</p>
+<p>The decoding task is a <strong>binary classification of short windows</strong>. A window
+<span class="math notranslate nohighlight">\(X_k \in \mathbb{R}^{N_c \times N_t}\)</span> lasts 0.35 s (<span class="math notranslate nohighlight">\(N_t = 175\)</span> samples) and starts at
+time <span class="math notranslate nohighlight">\(t_k\)</span> of a trial. Its label is the bit of the attended target’s code at the
+frame displayed at <span class="math notranslate nohighlight">\(t_k\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[y_k = c_{\lfloor 60\, t_k \rfloor} \in \{0, 1\}, \qquad 1 = \text{flash}.\]</div>
+<p>A model is trained for each participant: one run is one participant and one number
+of calibration blocks, <code class="docutils literal notranslate"><span class="pre">ncal</span></code>. The calibration blocks are the first <code class="docutils literal notranslate"><span class="pre">ncal</span></code> blocks of
+the session. They are the training set, and all the preprocessing statistics are
+estimated on them.</p>
+</section>
+<section id="preprocessing">
+<h3>Preprocessing<a class="headerlink" href="#preprocessing" title="Link to this heading">#</a></h3>
+<p>The use-case code (package <code class="docutils literal notranslate"><span class="pre">agronomy_eeg</span></code>) applies these steps, in this order:</p>
+<ol class="arabic simple">
+<li><p><strong>Filtering.</strong> Each recording is resampled to 500 Hz and band-pass filtered
+(FIR) between <code class="docutils literal notranslate"><span class="pre">fmin</span></code> = 1 Hz and <code class="docutils literal notranslate"><span class="pre">fmax</span></code> = 40 Hz. The paper states 45 Hz
+(see <a class="reference internal" href="#eeg-differences"><span class="std std-ref">Known differences with the paper</span></a>).</p></li>
+<li><p><strong>Epoching.</strong> Each trial is cut from 0 to 2.2 s after its onset marker.</p></li>
+<li><p><strong>Windowing.</strong> One window of 0.35 s starts at every sample (every 1/500 s), which
+gives <span class="math notranslate nohighlight">\((2.2 - 0.35) \times 500 = 925\)</span> windows per trial. That is
+<span class="math notranslate nohighlight">\(N_e = 15 \times 925 = 13\,875\)</span> windows per target and <span class="math notranslate nohighlight">\(69\,375\)</span> per participant.</p></li>
+<li><p><strong>Normalisation.</strong> Each entry of a window (channel and time sample) is divided by
+its standard deviation over the calibration windows.</p></li>
+<li><p><strong>xDAWN.</strong> Four xDAWN spatial filters <span class="math notranslate nohighlight">\(W \in \mathbb{R}^{N_c \times 4}\)</span> are fitted
+on the calibration windows for the class <span class="math notranslate nohighlight">\(y = 1\)</span>, with Ledoit-Wolf covariance
+estimates. Let <span class="math notranslate nohighlight">\(Z_k = W^\top X_k \in \mathbb{R}^{4 \times N_t}\)</span> be the filtered
+window and <span class="math notranslate nohighlight">\(E = W^\top \bar{X}^{(1)}\)</span> the filtered evoked response, where
+<span class="math notranslate nohighlight">\(\bar{X}^{(1)}\)</span> is the mean of the calibration windows labelled 1. The <em>super
+epoch</em> <span class="math notranslate nohighlight">\(\mathbf{Z}'_k\)</span> of the paper stacks both:
+<span class="math notranslate nohighlight">\(\mathbf{Z}'_k = \begin{bmatrix} Z_k \\ E \end{bmatrix} \in \mathbb{R}^{8 \times N_t}\)</span>.</p></li>
+<li><p><strong>Riemannian alignment.</strong> <span class="math notranslate nohighlight">\(\bar{\mathbf{R}}\)</span> is the Riemannian mean of the
+Ledoit-Wolf covariance matrices of the calibration super epochs. Every super epoch
+is then transported to the identity, <span class="math notranslate nohighlight">\(\hat{\mathbf{Z}}_k = \bar{\mathbf{R}}^{-1/2}
+\mathbf{Z}'_k\)</span> (equation (1) of the paper).</p></li>
+<li><p><strong>Splits</strong>, by blocks in recording order. The training set is made of the <code class="docutils literal notranslate"><span class="pre">ncal</span></code>
+calibration blocks, randomly undersampled so that both classes have the same
+number of windows. The validation set is the next block. The test set is made of
+the remaining <span class="math notranslate nohighlight">\(15 - \texttt{ncal} - 1\)</span> blocks. The validation and test sets keep
+their natural class imbalance. With <code class="docutils literal notranslate"><span class="pre">ncal</span></code> = 4, this is the split of the paper:
+4/15 for training, 1/15 for validation and 10/15 for testing.</p></li>
+</ol>
+<p>The undersampling draws from NumPy’s global random generator, which agronomy seeds
+with <code class="docutils literal notranslate"><span class="pre">general.seed</span></code> before loading the data.</p>
+</section>
+<section id="model">
+<h3>Model<a class="headerlink" href="#model" title="Link to this heading">#</a></h3>
+<p>The backbone <span class="math notranslate nohighlight">\(\phi\)</span> is the EEG2Code variant of Fig. 2 of the paper. On a
+<span class="math notranslate nohighlight">\(8 \times 175\)</span> input, it outputs 88 features:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Block</p></th>
+<th class="head"><p>Layers</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>Conv2D, 16 filters, kernel <span class="math notranslate nohighlight">\((N_c, 1)\)</span> → BatchNorm → MaxPool <span class="math notranslate nohighlight">\((2, 2)\)</span> → Dropout 0.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Conv2D, 8 filters, kernel <span class="math notranslate nohighlight">\((1, 32)\)</span>, dilation <span class="math notranslate nohighlight">\((1, 2)\)</span> → BatchNorm → LeakyReLU → MaxPool <span class="math notranslate nohighlight">\((1, 2)\)</span> → Dropout 0.5</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>Conv2D, 4 filters, kernel <span class="math notranslate nohighlight">\((5, 5)\)</span>, dilation <span class="math notranslate nohighlight">\((2, 2)\)</span> → BatchNorm → LeakyReLU → MaxPool <span class="math notranslate nohighlight">\((2, 2)\)</span> → Dropout 0.5 → Flatten</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The head is a two-layer perceptron with <span class="math notranslate nohighlight">\(h\)</span> hidden neurons:</p>
+<div class="math notranslate nohighlight">
+\[f_\theta(x) = W_2\, \sigma\big(W_1 \phi(x) + b_1\big) + b_2,
+\qquad W_1 \in \mathbb{R}^{h \times 88},\quad W_2 \in \mathbb{R}^{2 \times h},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\sigma\)</span> is a LeakyReLU of slope 0.3, as in the backbone. The model is trained
+with the cross-entropy loss (softmax on the two outputs). It has <span class="math notranslate nohighlight">\(5\,110 + 91 h\)</span>
+parameters.</p>
+<ul class="simple">
+<li><p><strong>CNN</strong> (<code class="docutils literal notranslate"><span class="pre">eeg_full</span></code>): <span class="math notranslate nohighlight">\(h = 256\)</span> and no growth, so 28 406 parameters (the paper
+reports 28 353).</p></li>
+<li><p><strong>GLL-CNN</strong> (<code class="docutils literal notranslate"><span class="pre">eeg_growth</span></code>): <span class="math notranslate nohighlight">\(h\)</span> starts at <span class="math notranslate nohighlight">\(h_0 = 10\)</span> (6 020 parameters) and
+grows. Each growth step adds neurons to the hidden layer of the head, that is
+rows to <span class="math notranslate nohighlight">\(W_1\)</span> and columns to <span class="math notranslate nohighlight">\(W_2\)</span>. The backbone keeps its architecture, and its
+weights are trained as usual.</p></li>
+</ul>
+</section>
+<section id="growing-the-head">
+<h3>Growing the head<a class="headerlink" href="#growing-the-head" title="Link to this heading">#</a></h3>
+<p>The growth step follows TINY (Verbockhaven et al., 2024), named <code class="docutils literal notranslate"><span class="pre">fogro</span></code> in agronomy.
+With the notation of the paper, let
+<span class="math notranslate nohighlight">\(v_\nabla(x) = \nabla_{f_\theta(x)} \mathcal{L}(f_\theta(x), y)\)</span> be the gradient of
+the loss with respect to the output of the network. Let <span class="math notranslate nohighlight">\(\bar{z} = (\phi(x), 1)\)</span> be the
+input of the head and <span class="math notranslate nohighlight">\(\bar{b} = (\sigma(W_1 \phi(x) + b_1), 1)\)</span> its hidden
+activity, both with a constant 1 for the biases. A growth step at width <span class="math notranslate nohighlight">\(h\)</span> goes
+as follows.</p>
+<ol class="arabic simple">
+<li><p><strong>Statistics.</strong> The expectations below are estimated on all the training batches.</p></li>
+<li><p><strong>Best update of the existing weights.</strong> The best direction that the current head
+can follow by changing <span class="math notranslate nohighlight">\(W_2\)</span> is the projection <span class="math notranslate nohighlight">\(v^*\)</span> of <span class="math notranslate nohighlight">\(v_\nabla\)</span>:
+$<span class="math notranslate nohighlight">\(
+\Delta W_2^* = \arg\min_{\Delta W}\ \mathbb{E}\, \big\| v_\nabla(x) - \Delta W\, \bar{b}(x) \big\|^2,
+\qquad v^*(x) = \Delta W_2^*\, \bar{b}(x).
+\)</span><span class="math notranslate nohighlight">\(
+The residual defines the *expressivity bottleneck*
+\)</span>\Psi = \mathbb{E}, | v_\nabla(x) - v^*(x) |^2$, which the new neurons reduce.</p></li>
+<li><p><strong>New neurons.</strong> Let <span class="math notranslate nohighlight">\(S = \mathbb{E}[\bar{z} \bar{z}^\top]\)</span> and
+<span class="math notranslate nohighlight">\(N = \mathbb{E}\big[\bar{z}\, (v_\nabla(x) - v^*(x))^\top\big]\)</span>, and let
+<span class="math notranslate nohighlight">\(S^{-1/2} N = \sum_j \lambda_j u_j v_j^\top\)</span> be a singular value decomposition with
+<span class="math notranslate nohighlight">\(\lambda_1 \ge \lambda_2 \ge \dots\)</span>. The paper writes this matrix
+<span class="math notranslate nohighlight">\(\mathbf{SN}^{-\frac{1}{2}}\)</span>. Candidate neuron <span class="math notranslate nohighlight">\(j\)</span> has input weights
+<span class="math notranslate nohighlight">\(\alpha_j = \sqrt{\lambda_j}\, S^{-1/2} u_j\)</span> and output weights
+<span class="math notranslate nohighlight">\(\omega_j = \sqrt{\lambda_j}\, v_j\)</span>. The <span class="math notranslate nohighlight">\(k\)</span> first neurons give the best
+least-squares fit of the residual <span class="math notranslate nohighlight">\(v_\nabla - v^*\)</span> by <span class="math notranslate nohighlight">\(k\)</span> neurons, to first order.</p></li>
+<li><p><strong>Selection.</strong> The neurons with <span class="math notranslate nohighlight">\(\lambda_j \ge \tau\)</span> are kept, at most
+<span class="math notranslate nohighlight">\(k_{\max} = 10\)</span> of them. The shipped config uses <span class="math notranslate nohighlight">\(\tau = 10^{-3}\)</span>, while the paper
+states <span class="math notranslate nohighlight">\(\tau = 0.01\)</span> (see <a class="reference internal" href="#eeg-differences"><span class="std std-ref">Known differences with the paper</span></a>).</p></li>
+<li><p><strong>Amplitude (line search).</strong> The update of <span class="math notranslate nohighlight">\(W_2\)</span> is scaled by <span class="math notranslate nohighlight">\(\gamma\)</span>, and the
+input and output weights of the new neurons by <span class="math notranslate nohighlight">\(\sqrt{\gamma}\)</span> each. The change of
+<span class="math notranslate nohighlight">\(f_\theta\)</span> is therefore proportional to <span class="math notranslate nohighlight">\(\gamma\)</span> at first order, with a predicted
+decrease <span class="math notranslate nohighlight">\(\gamma \Delta\)</span> of the loss. The amplitude <span class="math notranslate nohighlight">\(\gamma\)</span> is found by a
+backtracking line search on the training loss. It starts at
+<span class="math notranslate nohighlight">\(\gamma_0 = \min(2 \mathcal{L}(0) / \Delta,\ \gamma_{\max})\)</span> with
+<span class="math notranslate nohighlight">\(\gamma_{\max} = 1\)</span>, and uses the Armijo condition
+<span class="math notranslate nohighlight">\(\mathcal{L}(\gamma) &lt; \mathcal{L}(0) - 0.1\, \gamma \Delta\)</span>. If <span class="math notranslate nohighlight">\(\gamma_0\)</span>
+satisfies the condition, <span class="math notranslate nohighlight">\(\gamma\)</span> is doubled while the loss decreases, up to
+<span class="math notranslate nohighlight">\(\gamma_{\max}\)</span>. Otherwise, <span class="math notranslate nohighlight">\(\gamma\)</span> is halved until the condition holds and the
+loss stops decreasing, down to <span class="math notranslate nohighlight">\(\varepsilon = 10^{-3}\)</span>. The search makes at most
+20 iterations. The tested <span class="math notranslate nohighlight">\(\gamma\)</span> with the lowest loss is applied. This can be
+<span class="math notranslate nohighlight">\(\gamma = 0\)</span>, in which case the network is unchanged.</p></li>
+<li><p><strong>Optimizer reset.</strong> Adam is re-created for the new parameters, at the current
+learning rate.</p></li>
+</ol>
+</section>
+<section id="training-and-evaluation">
+<h3>Training and evaluation<a class="headerlink" href="#training-and-evaluation" title="Link to this heading">#</a></h3>
+<p>Training uses Adam (with AMSGrad), a learning rate of <span class="math notranslate nohighlight">\(10^{-3}\)</span> and batches of 128
+windows. The training batches are shuffled, and the last incomplete batch is dropped.</p>
+<ul class="simple">
+<li><p><strong>CNN</strong> (<code class="docutils literal notranslate"><span class="pre">eeg_full</span></code>): 300 epochs. The learning rate is multiplied by 0.2 after
+epochs 30, 60 and 90.</p></li>
+<li><p><strong>GLL-CNN</strong> (<code class="docutils literal notranslate"><span class="pre">eeg_growth</span></code>): 60 cycles of 4 epochs followed by one growth step,
+which is the 300-step growth phase of the paper. They are followed by 300 more
+epochs, for a schedule of 600 steps: 540 epochs and 60 growth steps. The learning
+rate is constant. The head can reach at most <span class="math notranslate nohighlight">\(10 + 60 \times 10 = 610\)</span> hidden
+neurons.</p></li>
+</ul>
+<p><strong>Early stopping.</strong> A run stops when the validation balanced accuracy has not
+improved for 50 consecutive steps. The counter is reset after every growth step, so
+early stopping cannot stop the growth phase of <code class="docutils literal notranslate"><span class="pre">eeg_growth</span></code>. It can stop the final
+300 epochs of <code class="docutils literal notranslate"><span class="pre">eeg_growth</span></code>, and any epoch of <code class="docutils literal notranslate"><span class="pre">eeg_full</span></code>.</p>
+<p><strong>Evaluation.</strong> After each step, the window-level <strong>balanced accuracy</strong>
+<span class="math notranslate nohighlight">\(\mathrm{BA} = \frac{1}{2}\big(\frac{TP}{TP + FN} + \frac{TN}{TN + FP}\big)\)</span> is computed
+on the validation and test sets. The reported score is the test balanced accuracy of
+the step with the best validation balanced accuracy (“best test”). The paper reports
+“the best model’s performance on the testing set”.</p>
+</section>
+</section>
+<section id="paper-setup-and-config-values">
+<h2>Paper setup and config values<a class="headerlink" href="#paper-setup-and-config-values" title="Link to this heading">#</a></h2>
+<p>The config files are in <code class="docutils literal notranslate"><span class="pre">src/agronomy/configs/</span></code>, and <code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code> holds what both
+EEG configs share. To check a value, print the composed config with <code class="docutils literal notranslate"><span class="pre">--cfg</span> <span class="pre">job</span></code> (see
+<a class="reference internal" href="#eeg-commands"><span class="std std-ref">Running the experiments</span></a>).</p>
+<p><strong>Data and preprocessing</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Element</p></th>
+<th class="head"><p>Paper</p></th>
+<th class="head"><p>Config key (file)</p></th>
+<th class="head"><p>Shipped value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Dataset</p></td>
+<td><p>Ricker patch c-VEP, dry EEG</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dataset_config</span></code> (<code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dry-ricker</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Participants</p></td>
+<td><p>24</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dataset_config.participant</span></code> (<code class="docutils literal notranslate"><span class="pre">dataset_config/dry-ricker.yaml</span></code>); sweep in <code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">P1</span></code>; sweep <code class="docutils literal notranslate"><span class="pre">P1</span></code> to <code class="docutils literal notranslate"><span class="pre">P24</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Calibration blocks / split</p></td>
+<td><p>4/15 train, 1/15 val, 10/15 test</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dataset_config.ncal</span></code></p></td>
+<td><p>4; sweep 4, 5, 6</p></td>
+</tr>
+<tr class="row-odd"><td><p>Band-pass filter</p></td>
+<td><p>1 to 45 Hz</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dataset_config.fmin</span></code>, <code class="docutils literal notranslate"><span class="pre">dataset_config.fmax</span></code></p></td>
+<td><p>1, <strong>40</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>Windows</p></td>
+<td><p>0.35 s, every 1/500 s</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dataset_config.window_size</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_freq</span></code>, <code class="docutils literal notranslate"><span class="pre">timewise</span></code></p></td>
+<td><p>0.35, 500, <code class="docutils literal notranslate"><span class="pre">time_sample</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Screen frame rate (labels)</p></td>
+<td><p>not stated</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dataset_config.fps</span></code></p></td>
+<td><p>60</p></td>
+</tr>
+<tr class="row-even"><td><p>xDAWN components</p></td>
+<td><p>4</p></td>
+<td><p>fixed in <code class="docutils literal notranslate"><span class="pre">agronomy_eeg</span></code></p></td>
+<td><p>4</p></td>
+</tr>
+<tr class="row-odd"><td><p>Output classes</p></td>
+<td><p>2</p></td>
+<td><p>set from <code class="docutils literal notranslate"><span class="pre">dataset_config.name</span></code></p></td>
+<td><p>2</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Model, growth and training</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Element</p></th>
+<th class="head"><p>Paper</p></th>
+<th class="head"><p>Config key (file)</p></th>
+<th class="head"><p>Shipped value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Backbone</p></td>
+<td><p>Fig. 2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">model</span></code> (<code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">eeg_cnn</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Head activation</p></td>
+<td><p>leaky ReLU</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">model.activation</span></code> (<code class="docutils literal notranslate"><span class="pre">model/eeg_cnn.yaml</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">leaky_relu</span></code> (slope 0.3)</p></td>
+</tr>
+<tr class="row-even"><td><p>Head width, CNN</p></td>
+<td><p>256</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">model.initial_last_layer_size</span></code> (<code class="docutils literal notranslate"><span class="pre">eeg_full.yaml</span></code>)</p></td>
+<td><p>256</p></td>
+</tr>
+<tr class="row-odd"><td><p>Initial head width, GLL-CNN</p></td>
+<td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">model.initial_last_layer_size</span></code> (<code class="docutils literal notranslate"><span class="pre">eeg_growth.yaml</span></code>)</p></td>
+<td><p>10</p></td>
+</tr>
+<tr class="row-even"><td><p>Grown layer</p></td>
+<td><p>head’s hidden layer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.layer_order</span></code> (<code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[0]</span></code> (the only growable layer)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Growth method</p></td>
+<td><p>TINY</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">growing</span></code> (<code class="docutils literal notranslate"><span class="pre">growing/fogro.yaml</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fogro</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Maximum neurons per growth step</p></td>
+<td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.growth_size</span></code> (<code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[10]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Neuron threshold <span class="math notranslate nohighlight">\(\tau\)</span></p></td>
+<td><p>0.01</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">growing.compute_optimal_updates_kwargs.statistical_threshold</span></code> (<code class="docutils literal notranslate"><span class="pre">growing/compute_optimal_updates_kwargs/fogro.yaml</span></code>)</p></td>
+<td><p><strong>0.001</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>Data for the growth statistics</p></td>
+<td><p>“a subset of the training set”</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">growing.batch_limit</span></code> (<code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code>)</p></td>
+<td><p>-1 (all training batches)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Line search</p></td>
+<td><p>not detailed</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">line_search.*</span></code> (<code class="docutils literal notranslate"><span class="pre">line_search/default.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code> 0.1, <code class="docutils literal notranslate"><span class="pre">beta</span></code> 0.5, <code class="docutils literal notranslate"><span class="pre">max_iter</span></code> 20, <code class="docutils literal notranslate"><span class="pre">epsilon</span></code> 0.001, <code class="docutils literal notranslate"><span class="pre">max_gamma</span></code> 1, <code class="docutils literal notranslate"><span class="pre">extended_search</span></code> true</p></td>
+</tr>
+<tr class="row-even"><td><p>Epochs between growth steps</p></td>
+<td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.epochs_between_growth</span></code></p></td>
+<td><p>4</p></td>
+</tr>
+<tr class="row-odd"><td><p>Number of growth steps</p></td>
+<td><p>60 (300 steps)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.growth_steps_per_layer</span></code></p></td>
+<td><p>60 (<code class="docutils literal notranslate"><span class="pre">eeg_growth</span></code>), -1 = none (<code class="docutils literal notranslate"><span class="pre">eeg_full</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Epochs after growth</p></td>
+<td><p>not stated</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.training_steps_after_growth</span></code></p></td>
+<td><p>300</p></td>
+</tr>
+<tr class="row-odd"><td><p>Epochs, CNN</p></td>
+<td><p>300</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.training_steps_after_growth</span></code> (no growth step)</p></td>
+<td><p>300</p></td>
+</tr>
+<tr class="row-even"><td><p>Optimizer</p></td>
+<td><p>Adam, learning rate 0.001</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">optimizer</span></code> (<code class="docutils literal notranslate"><span class="pre">optimizer/adam.yaml</span></code>), <code class="docutils literal notranslate"><span class="pre">optimizer.lr</span></code>, <code class="docutils literal notranslate"><span class="pre">optimizer.amsgrad</span></code> (<code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code>)</p></td>
+<td><p>Adam, 0.001, AMSGrad</p></td>
+</tr>
+<tr class="row-odd"><td><p>Batch size</p></td>
+<td><p>not stated</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">general.batch_size</span></code></p></td>
+<td><p>128</p></td>
+</tr>
+<tr class="row-even"><td><p>Learning-rate schedule</p></td>
+<td><p>not stated</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lr_scheduler</span></code></p></td>
+<td><p>constant (<code class="docutils literal notranslate"><span class="pre">eeg_growth</span></code>); <code class="docutils literal notranslate"><span class="pre">lr_scheduler=eeg</span></code>, ×0.2 at epochs 30, 60, 90 (<code class="docutils literal notranslate"><span class="pre">eeg_full</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Early stopping</p></td>
+<td><p>mentioned for GLL-CNN</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">early_stopping</span></code> (<code class="docutils literal notranslate"><span class="pre">early_stopping/accuracy.yaml</span></code>)</p></td>
+<td><p>validation balanced accuracy, patience 50, reset at growth steps</p></td>
+</tr>
+<tr class="row-even"><td><p>Metric</p></td>
+<td><p>balanced accuracy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">metric</span></code> (<code class="docutils literal notranslate"><span class="pre">metric/eeg_custom.yaml</span></code>)</p></td>
+<td><p>balanced accuracy (also accuracy, F1, F2, F0.5, PR-AP, PR-AUC, per-class recall)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Seed</p></td>
+<td><p>not stated</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">general.seed</span></code></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="data-and-installation">
+<h2>Data and installation<a class="headerlink" href="#data-and-installation" title="Link to this heading">#</a></h2>
+<section id="getting-the-data">
+<h3>Getting the data<a class="headerlink" href="#getting-the-data" title="Link to this heading">#</a></h3>
+<p>The recordings are public on Zenodo: <em>5-Class Burst C-VEP with Dry EEG</em>, ISAE-SUPAERO,
+<a class="reference external" href="https://doi.org/10.5281/zenodo.11072722">doi:10.5281/zenodo.11072722</a> (CC BY 4.0).
+The record holds three stimulation conditions (Gabor textures, Ricker textures and
+plain stimuli). The paper uses the Ricker condition.</p>
+<p>Agronomy does not download this dataset. The loader reads one EEGLAB recording per
+participant, <code class="docutils literal notranslate"><span class="pre">P&lt;n&gt;_dryburst100.set</span></code> together with its data file
+<code class="docutils literal notranslate"><span class="pre">P&lt;n&gt;_dryburst100.fdt</span></code>, from <code class="docutils literal notranslate"><span class="pre">dataset_config.path</span></code>. This path defaults to
+<code class="docutils literal notranslate"><span class="pre">$AGRONOMY_DATA_DIR/Dry_Ricker/</span></code>, and <code class="docutils literal notranslate"><span class="pre">AGRONOMY_DATA_DIR</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">./data</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>$AGRONOMY_DATA_DIR/
+└── Dry_Ricker/
+    ├── P1_dryburst100.fdt
+    ├── P1_dryburst100.set
+    ├── P2_dryburst100.fdt
+    ├── P2_dryburst100.set
+    ├── ...
+    ├── P24_dryburst100.fdt
+    └── P24_dryburst100.set
+</pre></div>
+</div>
+<p>The 48 files take about 135 MB. If the archive names the files of the Ricker condition
+differently, rename them to this pattern, or point to another folder with
+<code class="docutils literal notranslate"><span class="pre">dataset_config.path=/path/to/folder</span></code>. The trial markers of the recordings encode the
+target and its code, and the loader relies on them.</p>
+</section>
+<section id="installation">
+<h3>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h3>
+<p>The EEG code (data loading, preprocessing and model) lives in <code class="docutils literal notranslate"><span class="pre">use_cases/eeg</span></code>, as the
+package <code class="docutils literal notranslate"><span class="pre">agronomy_eeg</span></code>. It is a temporary copy of
+<a class="reference external" href="https://github.com/sebVelut/StarVEP_eeg_functions">StarVEP_eeg_functions</a>, installed
+by the <code class="docutils literal notranslate"><span class="pre">eeg</span></code> dependency group. In the clone of <a class="reference internal" href="index.html#reproducing-setup"><span class="std std-ref">Common setup</span></a>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync<span class="w"> </span>--group<span class="w"> </span>eeg<span class="w">                  </span><span class="c1"># add `--extra slurm` for the SLURM launcher</span>
+</pre></div>
+</div>
+<p>The commands below run through <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span></code>. Without the <code class="docutils literal notranslate"><span class="pre">eeg</span></code> group, the EEG configs
+still compose (for example with <code class="docutils literal notranslate"><span class="pre">--cfg</span> <span class="pre">job</span></code>), but they cannot run.</p>
+<p>MNE is pinned to <code class="docutils literal notranslate"><span class="pre">&gt;=1.11,&lt;1.12</span></code>: MNE 1.13 rejects the event ids of these recordings
+when it builds the epochs.</p>
+</section>
+</section>
+<section id="eeg-commands">
+<span id="running-the-experiments"></span><h2>Running the experiments<a class="headerlink" href="#eeg-commands" title="Link to this heading">#</a></h2>
+<section id="one-participant">
+<h3>One participant<a class="headerlink" href="#one-participant" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>eeg_growth<span class="w"> </span>dataset_config.participant<span class="o">=</span>P3<span class="w"> </span>dataset_config.ncal<span class="o">=</span><span class="m">4</span>
+uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>eeg_full<span class="w">   </span>dataset_config.participant<span class="o">=</span>P3<span class="w"> </span>dataset_config.ncal<span class="o">=</span><span class="m">4</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ncal</span></code> = 4 is the split of the paper. Add <code class="docutils literal notranslate"><span class="pre">--cfg</span> <span class="pre">job</span></code> to print the composed config
+without running anything. Training runs on the GPU if one is available
+(<code class="docutils literal notranslate"><span class="pre">general.device</span></code>).</p>
+</section>
+<section id="full-sweeps">
+<h3>Full sweeps<a class="headerlink" href="#full-sweeps" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code> defines the Hydra sweep (<code class="docutils literal notranslate"><span class="pre">hydra.sweeper.params</span></code>): participants <code class="docutils literal notranslate"><span class="pre">P1</span></code>
+to <code class="docutils literal notranslate"><span class="pre">P24</span></code> × <code class="docutils literal notranslate"><span class="pre">ncal</span></code> ∈ {4, 5, 6}. With <code class="docutils literal notranslate"><span class="pre">-m</span></code>, each config launches <span class="math notranslate nohighlight">\(24 \times 3 = 72\)</span>
+runs, so 144 runs for both:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>eeg_growth<span class="w"> </span>-m
+uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>eeg_full<span class="w"> </span>-m
+</pre></div>
+</div>
+<p>The paper uses only <code class="docutils literal notranslate"><span class="pre">ncal</span></code> = 4. To run only these 24 runs per config, override the
+sweep with <strong>the same key, including its <code class="docutils literal notranslate"><span class="pre">++</span></code> prefix</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>eeg_growth<span class="w"> </span>-m<span class="w"> </span><span class="s1">'++dataset_config.ncal=4'</span>
+uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>eeg_full<span class="w"> </span>-m<span class="w"> </span><span class="s1">'++dataset_config.ncal=4'</span>
+</pre></div>
+</div>
+<p>Without the prefix, Hydra keeps the sweep over 4, 5 and 6 and applies
+<code class="docutils literal notranslate"><span class="pre">dataset_config.ncal=4</span></code> on top. You then get 72 runs, each participant three times
+with <code class="docutils literal notranslate"><span class="pre">ncal</span></code> = 4. Restrict the participants in the same way, for example
+<code class="docutils literal notranslate"><span class="pre">'++dataset_config.participant=P1,P2'</span></code>.</p>
+</section>
+<section id="on-a-slurm-cluster">
+<h3>On a SLURM cluster<a class="headerlink" href="#on-a-slurm-cluster" title="Link to this heading">#</a></h3>
+<p>By default, Hydra runs the jobs of a sweep one after the other on the local machine.
+To submit them as a SLURM job array, use the submitit launcher. It needs the <code class="docutils literal notranslate"><span class="pre">slurm</span></code>
+extra (<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span> <span class="pre">--group</span> <span class="pre">eeg</span> <span class="pre">--extra</span> <span class="pre">slurm</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>eeg_growth<span class="w"> </span>-m<span class="w"> </span><span class="s1">'++dataset_config.ncal=4'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>hydra/launcher<span class="o">=</span>submitit_slurm<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>hydra.launcher.partition<span class="o">=</span>&lt;partition&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>hydra.launcher.gpus_per_node<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>hydra.launcher.timeout_min<span class="o">=</span>&lt;minutes&gt;
+</pre></div>
+</div>
+</section>
+<section id="outputs">
+<h3>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Run directories</strong> are under <code class="docutils literal notranslate"><span class="pre">$AGRONOMY_OUTPUT_DIR/hydra_outputs/</span></code>
+(<code class="docutils literal notranslate"><span class="pre">AGRONOMY_OUTPUT_DIR</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">./outputs</span></code>). A single run goes to
+<code class="docutils literal notranslate"><span class="pre">$AGRONOMY_OUTPUT_DIR/hydra_outputs/outputs/&lt;date&gt;/&lt;time&gt;/</span></code>, a sweep to
+<code class="docutils literal notranslate"><span class="pre">$AGRONOMY_OUTPUT_DIR/hydra_outputs/multirun/&lt;date&gt;/&lt;time&gt;/&lt;job</span> <span class="pre">number&gt;/</span></code>.
+Each directory holds the log <code class="docutils literal notranslate"><span class="pre">train_and_grow.log</span></code>.</p></li>
+<li><p><strong>MLflow</strong> (default tracker) writes to the SQLite store
+<code class="docutils literal notranslate"><span class="pre">$AGRONOMY_OUTPUT_DIR/mlflow/mlflow.db</span></code>, with artifacts (models, logs, growth
+schedule) in <code class="docutils literal notranslate"><span class="pre">$AGRONOMY_OUTPUT_DIR/mlflow/mlruns/</span></code>. The experiment is <code class="docutils literal notranslate"><span class="pre">eeg-final</span></code>.
+The runs are named <code class="docutils literal notranslate"><span class="pre">growth-&lt;ncal&gt;-&lt;participant&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">eeg_growth</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">cnn-&lt;ncal&gt;-&lt;participant&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">eeg_full</span></code>). Browse them with
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">mlflow</span> <span class="pre">ui</span> <span class="pre">--backend-store-uri</span> <span class="pre">sqlite:///$AGRONOMY_OUTPUT_DIR/mlflow/mlflow.db</span></code>
+(with an absolute <code class="docutils literal notranslate"><span class="pre">AGRONOMY_OUTPUT_DIR</span></code>). Use <code class="docutils literal notranslate"><span class="pre">tracker=wandb</span></code> (needs the <code class="docutils literal notranslate"><span class="pre">wandb</span></code>
+extra, <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span> <span class="pre">--group</span> <span class="pre">eeg</span> <span class="pre">--extra</span> <span class="pre">wandb</span></code>, and an API key in <code class="docutils literal notranslate"><span class="pre">WANDB_KEY</span></code>) or
+<code class="docutils literal notranslate"><span class="pre">tracker=none</span></code> to change the tracker.</p></li>
+<li><p><strong>Metrics.</strong> The balanced accuracy at each step is logged as
+<code class="docutils literal notranslate"><span class="pre">performance/accuracy/{train,val,test}</span></code>. The score to compare with the paper is
+<code class="docutils literal notranslate"><span class="pre">performance/accuracy/best_test</span></code>. The other test metrics are under
+<code class="docutils literal notranslate"><span class="pre">performance/extra/test/</span></code>. For <code class="docutils literal notranslate"><span class="pre">eeg_growth</span></code>, the width <span class="math notranslate nohighlight">\(h\)</span> of the head after each
+growth step is logged as <code class="docutils literal notranslate"><span class="pre">capacity/Layer</span> <span class="pre">1/in_neurons</span></code>, and the number of added
+neurons as <code class="docutils literal notranslate"><span class="pre">capacity/added_neurons</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="eeg-paper-results">
+<span id="results-reported-in-the-paper"></span><h2>Results reported in the paper<a class="headerlink" href="#eeg-paper-results" title="Link to this heading">#</a></h2>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>These are the paper’s results, the target of a reproduction. They are not results
+of agronomy runs. They use the split with <code class="docutils literal notranslate"><span class="pre">ncal</span></code> = 4 and report the window-level
+test balanced accuracy, averaged over participants.</p>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Model</p></th>
+<th class="head"><p>Agronomy config</p></th>
+<th class="head"><p>Mean balanced accuracy (paper)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GLL-CNN</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">eeg_growth</span></code></p></td>
+<td><p>0.860</p></td>
+</tr>
+<tr class="row-odd"><td><p>CNN</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">eeg_full</span></code></p></td>
+<td><p>0.853 (Sec. III-C); 0.83 (Sec. III-B)</p></td>
+</tr>
+<tr class="row-even"><td><p>DAG-CNN</p></td>
+<td><p>not shipped</p></td>
+<td><p>0.824</p></td>
+</tr>
+<tr class="row-odd"><td><p>GREEN</p></td>
+<td><p>not shipped</p></td>
+<td><p>0.807</p></td>
+</tr>
+<tr class="row-even"><td><p>TS-LDA</p></td>
+<td><p>not shipped</p></td>
+<td><p>0.789</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The paper also reports:</p>
+<ul class="simple">
+<li><p><strong>Statistical tests.</strong> These are Wilcoxon signed-rank tests over participants, with
+the standardised mean difference (SMD) as effect size. The GLL-CNN is better than
+the CNN (<span class="math notranslate nohighlight">\(p &lt; 0.01\)</span>, SMD = 0.82) and than the DAG-CNN (<span class="math notranslate nohighlight">\(p &lt; 0.001\)</span>). The CNN is
+better than the DAG-CNN, GREEN and TS-LDA (<span class="math notranslate nohighlight">\(p &lt; 0.001\)</span>; SMD &gt; 0.8 against GREEN and
+TS-LDA).</p></li>
+<li><p><strong>Size of the head.</strong> On average, the GLL-CNN ends with about 200 fewer hidden
+neurons than the 256 of the CNN (about 80 % fewer, and up to 85 % fewer). In
+Fig. 5, the final widths range from about 25 to 60 neurons. Participants on whom
+the CNN is more accurate tend to need fewer neurons. Several low-accuracy
+participants reach 60 neurons, which the paper attributes to too few epochs.</p></li>
+</ul>
+</section>
+<section id="eeg-differences">
+<span id="known-differences-with-the-paper"></span><h2>Known differences with the paper<a class="headerlink" href="#eeg-differences" title="Link to this heading">#</a></h2>
+<p>The shipped configs differ from the paper’s text on the following points. For the
+first two, it is not known which value the published runs used.</p>
+<ol class="arabic simple">
+<li><p><strong>Neuron threshold <span class="math notranslate nohighlight">\(\tau\)</span>.</strong> <code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code> sets <code class="docutils literal notranslate"><span class="pre">growing.statistical_threshold:</span> <span class="pre">0.01</span></code> (the paper’s value) and <code class="docutils literal notranslate"><span class="pre">growing.numerical_threshold:</span> <span class="pre">1.0e-5</span></code>. The growth
+step reads neither key. It uses
+<code class="docutils literal notranslate"><span class="pre">growing.compute_optimal_updates_kwargs.statistical_threshold</span></code> = <span class="math notranslate nohighlight">\(10^{-3}\)</span> and
+<code class="docutils literal notranslate"><span class="pre">growing.compute_optimal_updates_kwargs.numerical_threshold</span></code> = <span class="math notranslate nohighlight">\(10^{-6}\)</span> from
+<code class="docutils literal notranslate"><span class="pre">growing/compute_optimal_updates_kwargs/fogro.yaml</span></code>. With <span class="math notranslate nohighlight">\(\tau = 10^{-3}\)</span>, a
+growth step can keep more neurons than with the paper’s <span class="math notranslate nohighlight">\(\tau = 0.01\)</span>. The key
+<code class="docutils literal notranslate"><span class="pre">growing.use_projected_gradient</span></code> of <code class="docutils literal notranslate"><span class="pre">base_eeg.yaml</span></code> is not read either; the
+projection is enabled anyway, by
+<code class="docutils literal notranslate"><span class="pre">growing.compute_optimal_updates_kwargs.use_projection:</span> <span class="pre">true</span></code>.</p></li>
+<li><p><strong>Band-pass filter.</strong> The configs use 1 to 40 Hz (<code class="docutils literal notranslate"><span class="pre">dataset_config.fmax:</span> <span class="pre">40</span></code>). The
+paper states 1 to 45 Hz.</p></li>
+<li><p><strong>Length of training of the GLL-CNN.</strong> The paper describes the 300-step growth
+phase (60 growth steps) and does not state any training after it. The config
+adds 300 epochs after it (<code class="docutils literal notranslate"><span class="pre">schedule.training_steps_after_growth:</span> <span class="pre">300</span></code>), which
+early stopping can shorten.</p></li>
+<li><p><strong>Final width of the head.</strong> With 60 growth steps of at most 10 neurons, the
+shipped schedule allows up to 610 hidden neurons. Fig. 5 of the paper shows final
+widths that stop at 60. The paper’s own description (10 initial neurons, at most
+10 per step, 60 growth steps) does not explain this ceiling either.</p></li>
+<li><p><strong>Settings the paper does not state.</strong> These are the batch size (128), AMSGrad,
+the learning-rate schedule of <code class="docutils literal notranslate"><span class="pre">eeg_full</span></code> (×0.2 at epochs 30, 60, 90), the
+300 epochs after growth and the seed (0). The paper mentions early stopping only
+for the GLL-CNN. In agronomy, early stopping also applies to <code class="docutils literal notranslate"><span class="pre">eeg_full</span></code>, so the
+CNN can stop before its 300 epochs.</p></li>
+<li><p><strong>Data for the growth statistics.</strong> The paper computes the new neurons “on a
+subset of the training set”. The config uses all training batches
+(<code class="docutils literal notranslate"><span class="pre">growing.batch_limit:</span> <span class="pre">-1</span></code>), for the statistics and for the line search.</p></li>
+<li><p><strong>Calibration sizes.</strong> The sweep also runs <code class="docutils literal notranslate"><span class="pre">ncal</span></code> = 5 and 6 (5/15 and 6/15 of the
+data for training), which the paper does not report.</p></li>
+<li><p><strong>Parameter count.</strong> The shipped CNN has 28 406 parameters; the paper reports
+28 353. The layers match Fig. 2.</p></li>
+<li><p><strong>Participants.</strong> The dataset and the sweep have 24 participants. Fig. 5 of the
+paper shows 20 of them (P1, P10, P17 and P23 are absent). The text does not say
+over which participants the averages are taken.</p></li>
+<li><p><strong>Mean accuracy of the CNN.</strong> The paper gives two values: 0.83 in Sec. III-B and
+0.853 in Sec. III-C.</p></li>
+</ol>
+<p>To follow the paper’s text on the first two points, add these overrides (they
+compose, but they have not been run):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>eeg_growth<span class="w"> </span>-m<span class="w"> </span><span class="s1">'++dataset_config.ncal=4'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>dataset_config.fmax<span class="o">=</span><span class="m">45</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>growing.compute_optimal_updates_kwargs.statistical_threshold<span class="o">=</span><span class="m">0</span>.01
+</pre></div>
+</div>
+<p>Further limitations of the EEG code:</p>
+<ul class="simple">
+<li><p><strong>Fixed pipeline settings.</strong> The trial length (2.2 s) and the number of xDAWN
+filters (4) are fixed in the code. The boundaries of the train, validation and test
+blocks are computed with the default <code class="docutils literal notranslate"><span class="pre">window_size</span></code> (0.35 s), <code class="docutils literal notranslate"><span class="pre">sample_freq</span></code> (500 Hz)
+and <code class="docutils literal notranslate"><span class="pre">n_class</span></code> (5), whatever the config says. Overriding these three keys gives
+inconsistent splits.</p></li>
+<li><p><strong>Validation split.</strong> The key <code class="docutils literal notranslate"><span class="pre">dataset_config.split_train_val</span></code> does not set the
+size of the validation set, which is always one block. Its only effect: setting it
+to 0.0 disables validation, and with it early stopping on validation and the
+selection of the best model.</p></li>
+<li><p><strong>Unused keys.</strong> <code class="docutils literal notranslate"><span class="pre">dataset_config.pretrain</span></code> and <code class="docutils literal notranslate"><span class="pre">dataset_config.balanced_accuracy</span></code>
+are not read; the metric is set by the <code class="docutils literal notranslate"><span class="pre">metric</span></code> group.</p></li>
+<li><p><strong>MNE version.</strong> MNE is pinned below 1.12 because MNE 1.13 rejects the event ids
+of the recordings (see the installation above).</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="gradmax.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">GradMax on CIFAR-10/100</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../contributing.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Contributing to Agronomy</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-reproduced">What is reproduced</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#task-and-data">Task and data</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preprocessing">Preprocessing</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#model">Model</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#growing-the-head">Growing the head</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#training-and-evaluation">Training and evaluation</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#paper-setup-and-config-values">Paper setup and config values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-and-installation">Data and installation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#getting-the-data">Getting the data</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#eeg-commands">Running the experiments</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-participant">One participant</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#full-sweeps">Full sweeps</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#on-a-slurm-cluster">On a SLURM cluster</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#eeg-paper-results">Results reported in the paper</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#eeg-differences">Known differences with the paper</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reproducing/eeg.md.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, Théo Rudkiewicz.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

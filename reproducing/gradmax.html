@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>GradMax on CIFAR-10/100 &#8212; Agronomy 0.1.0.dev0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=965fac30"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reproducing/gradmax';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="EEG: growing the classification head for inter-subject variability" href="eeg.html" />
+    <link rel="prev" title="Reproducing published experiments" href="index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0.dev0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Agronomy 0.1.0.dev0 documentation</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Reproducing published experiments
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../whats_new.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/growingnet/agronomy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Reproducing published experiments
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../whats_new.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/growingnet/agronomy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">GradMax on CIFAR-10/100</a></li>
+<li class="toctree-l1"><a class="reference internal" href="eeg.html">EEG: growing the classification head</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Reproducing published experiments</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">GradMax on CIFAR-10/100</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="gradmax-on-cifar-10-100">
+<span id="gradmax-on-cifar-10100"></span><h1>GradMax on CIFAR-10/100<a class="headerlink" href="#gradmax-on-cifar-10-100" title="Link to this heading">#</a></h1>
+<p>This page reproduces the image-classification experiments of U. Evci, B. van
+Merriënboer, T. Unterthiner, M. Vladymyrov and F. Pedregosa, <em>GradMax: Growing Neural
+Networks using Gradient Information</em>, ICLR 2022
+(<a class="reference external" href="https://arxiv.org/abs/2201.05125">arXiv:2201.05125</a>), Section 4.2 and Table 1:
+WRN-28-1 on CIFAR-10 and CIFAR-100, and VGG-11 on CIFAR-10. The configs were matched
+against the authors’ reference implementation,
+<a class="reference external" href="https://github.com/google-research/growneuron">google-research/growneuron</a>: the CIFAR
+configs <code class="docutils literal notranslate"><span class="pre">baseline_small.py</span></code>, <code class="docutils literal notranslate"><span class="pre">baseline_small_vgg.py</span></code>, <code class="docutils literal notranslate"><span class="pre">grow_all_at_once.py</span></code> and
+<code class="docutils literal notranslate"><span class="pre">grow_all_at_once_vgg.py</span></code>, and the <code class="docutils literal notranslate"><span class="pre">AddGradmax</span></code> grower.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Config</p></th>
+<th class="head"><p>Network</p></th>
+<th class="head"><p>Runs</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gradmax_wrn</span></code></p></td>
+<td><p>WRN-28-1</p></td>
+<td><p>one run (CIFAR-10, seed 0 by default)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gradmax_wrn_sweep</span></code></p></td>
+<td><p>WRN-28-1</p></td>
+<td><p>Hydra sweep over CIFAR-10/100 and seeds 0, 1, 2 (6 runs)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gradmax_vgg</span></code></p></td>
+<td><p>VGG-11</p></td>
+<td><p>one run (CIFAR-10, seed 0 by default)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>These experiments have not been run in full with agronomy yet, so this page gives no
+agronomy result: the accuracies below are the ones reported in the paper. The shipped
+configs also differ from the reference implementation in ways that change the
+architecture (see <a class="reference internal" href="#gradmax-deviations"><span class="std std-ref">Known deviations</span></a>). To measure the effect of GradMax, compare a
+grown model with the baselines run with agronomy (see <a class="reference internal" href="#gradmax-baselines"><span class="std std-ref">Baselines</span></a>), not only
+with the paper’s numbers.</p>
+</div>
+<section id="the-experiment">
+<h2>The experiment<a class="headerlink" href="#the-experiment" title="Link to this heading">#</a></h2>
+<p>Each network starts from a <em>seed architecture</em> in which the growable layers have 1/4 of
+their target width. It is trained with SGD; after a warm-up period, it is grown <span class="math notranslate nohighlight">\(G = 12\)</span>
+times, every 2 500 iterations. At each growth step, every growable layer receives new
+neurons at once (“grow all at once”), a fixed number per layer chosen so that the layer
+reaches its target width after the last step: <span class="math notranslate nohighlight">\((M_\ell^{\text{target}} -
+M_\ell^{\text{seed}})/G\)</span>, which is 1/4 of the seed width. All networks, grown or not, are
+trained for the same number of iterations: 200 epochs of batches of 128.</p>
+<p>In the reference implementation, the growable layers are:</p>
+<ul class="simple">
+<li><p><strong>WRN-28-1</strong>: the first convolution of each of the 12 residual blocks. Only this
+layer is shrunk, since the output of a block must match its skip connection. The
+hidden widths go from 4, 8, 16 (stages 1, 2, 3) to 16, 32, 64, that is 1, 2 and 4 new
+channels per growth step.</p></li>
+<li><p><strong>VGG-11</strong>: all 8 convolutions, from widths 16, 32, 64, 64, 128, 128, 128, 128 to 64,
+128, 256, 256, 512, 512, 512, 512.</p></li>
+</ul>
+<p>Agronomy’s WRN-28-1 grows the same layers by the same amounts. Its VGG-11 does not (see
+<a class="reference internal" href="#gradmax-deviations"><span class="std std-ref">Known deviations</span></a>).</p>
+</section>
+<section id="gradmax-as-implemented">
+<h2>GradMax as implemented<a class="headerlink" href="#gradmax-as-implemented" title="Link to this heading">#</a></h2>
+<p>We use the paper’s notation: <span class="math notranslate nohighlight">\(z_\ell = W_\ell h_{\ell-1}\)</span> and <span class="math notranslate nohighlight">\(h_\ell = f(z_\ell)\)</span>, where
+layer <span class="math notranslate nohighlight">\(\ell\)</span> has <span class="math notranslate nohighlight">\(M_\ell\)</span> units and <span class="math notranslate nohighlight">\(W_\ell \in \mathbb{R}^{M_\ell \times M_{\ell-1}}\)</span>.
+Adding <span class="math notranslate nohighlight">\(k\)</span> neurons to layer <span class="math notranslate nohighlight">\(\ell\)</span> appends the rows <span class="math notranslate nohighlight">\(W_\ell^{\text{new}} \in
+\mathbb{R}^{k \times M_{\ell-1}}\)</span> (incoming weights) to <span class="math notranslate nohighlight">\(W_\ell\)</span>, and the columns
+<span class="math notranslate nohighlight">\(W_{\ell+1}^{\text{new}} \in \mathbb{R}^{M_{\ell+1} \times k}\)</span> (outgoing weights) to
+<span class="math notranslate nohighlight">\(W_{\ell+1}\)</span>. GradMax sets <span class="math notranslate nohighlight">\(W_\ell^{\text{new}} = 0\)</span>. Since <span class="math notranslate nohighlight">\(f(0) = 0\)</span>, the function
+computed by the network is unchanged. If moreover <span class="math notranslate nohighlight">\(f'(0) = 1\)</span>, the gradient with respect
+to the new incoming weights is</p>
+<div class="math notranslate nohighlight">
+\[\frac{\partial L}{\partial W_\ell^{\text{new}}}
+= W_{\ell+1}^{\text{new}\,\top}\, \frac{\partial L}{\partial z_{\ell+1}}\, h_{\ell-1}^\top .\]</div>
+<p>GradMax chooses the outgoing weights that maximise the norm of the expected gradient:</p>
+<div class="math notranslate nohighlight">
+\[\max_{W_{\ell+1}^{\text{new}}}
+\big\lVert W_{\ell+1}^{\text{new}\,\top}\, \Gamma_\ell \big\rVert_F^2
+\quad \text{s.t.} \quad \lVert W_{\ell+1}^{\text{new}} \rVert_F \le c,
+\qquad
+\Gamma_\ell = \mathbb{E}_D\Big[\frac{\partial L}{\partial z_{\ell+1}}\, h_{\ell-1}^\top\Big]
+\in \mathbb{R}^{M_{\ell+1} \times M_{\ell-1}} .\]</div>
+<p>The solution sets the columns of <span class="math notranslate nohighlight">\(W_{\ell+1}^{\text{new}}\)</span> to the top-<span class="math notranslate nohighlight">\(k\)</span> left singular
+vectors <span class="math notranslate nohighlight">\(u_1, \dots, u_k\)</span> of <span class="math notranslate nohighlight">\(\Gamma_\ell\)</span>. As in the paper and the reference code, each
+new neuron is then rescaled on its own, to <span class="math notranslate nohighlight">\(s\)</span> times the mean norm of the outgoing
+weights of the existing neurons:</p>
+<div class="math notranslate nohighlight">
+\[W_{\ell+1}^{\text{new}}[:, j] = s\, \bar\rho_\ell\, u_j,
+\qquad
+\bar\rho_\ell = \frac{1}{M_\ell} \sum_{i=1}^{M_\ell} \big\lVert W_{\ell+1}[:, i] \big\rVert_2,
+\qquad s = 0.5 .\]</div>
+<p>The expectation in <span class="math notranslate nohighlight">\(\Gamma_\ell\)</span> is estimated on a single minibatch of 128 augmented
+training images. The paper also computes the SVD on a batch of the training batch size.</p>
+<p>For convolutions, the paper (Appendix B) flattens each outgoing kernel into a vector of
+size <span class="math notranslate nohighlight">\(o_{\ell+1} h_{\ell+1} w_{\ell+1}\)</span> (output channels × kernel height × kernel width)
+and builds <span class="math notranslate nohighlight">\(\Gamma_\ell\)</span> from image patches. Agronomy’s models use gromo’s default
+<em>restricted</em> convolutions instead. These restrict the outgoing kernel of each new neuron
+to a <span class="math notranslate nohighlight">\(1 \times 1\)</span> kernel placed at the centre of the <span class="math notranslate nohighlight">\(3 \times 3\)</span> filter, so that</p>
+<div class="math notranslate nohighlight">
+\[\Gamma_\ell = \mathbb{E}_D\Big[\sum_p \frac{\partial L}{\partial z_{\ell+1}(p)}\,
+\operatorname{patch}_p(h_{\ell-1})^\top\Big]
+\in \mathbb{R}^{o_{\ell+1} \times i_\ell h_\ell w_\ell},\]</div>
+<p>where <span class="math notranslate nohighlight">\(p\)</span> runs over the output positions of layer <span class="math notranslate nohighlight">\(\ell+1\)</span>, and
+<span class="math notranslate nohighlight">\(\operatorname{patch}_p(h_{\ell-1})\)</span> is the input patch that the new neuron reads at the
+position seen by the centre tap. This solves the paper’s problem restricted to such
+kernels. The norm <span class="math notranslate nohighlight">\(\lVert W_{\ell+1}[:, i] \rVert_2\)</span> is then the Frobenius norm of the
+kernels of input channel <span class="math notranslate nohighlight">\(i\)</span>.</p>
+<p>The <span class="math notranslate nohighlight">\(f'(0) = 1\)</span> requirement matters. With PyTorch’s ReLU (<span class="math notranslate nohighlight">\(f'(0) = 0\)</span>), a new neuron
+with zero incoming weights gets no gradient and never trains. The configs therefore set
+<code class="docutils literal notranslate"><span class="pre">model.activation:</span> <span class="pre">relu_derivative_one_at_zero</span></code>, a ReLU with <span class="math notranslate nohighlight">\(f'(0) = 1\)</span> (the reference
+code’s <code class="docutils literal notranslate"><span class="pre">relu1</span></code>).</p>
+<p>In agronomy, these choices are made by the <code class="docutils literal notranslate"><span class="pre">growing=gradmax</span></code> group:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">compute_optimal_updates_kwargs</span></code>: <code class="docutils literal notranslate"><span class="pre">alpha_zero:</span> <span class="pre">true</span></code> (zero incoming weights),
+<code class="docutils literal notranslate"><span class="pre">use_covariance:</span> <span class="pre">false</span></code> and <code class="docutils literal notranslate"><span class="pre">use_projection:</span> <span class="pre">false</span></code> (a plain SVD of <span class="math notranslate nohighlight">\(\Gamma_\ell\)</span>),
+<code class="docutils literal notranslate"><span class="pre">compute_delta:</span> <span class="pre">false</span></code> (existing weights are not changed), and
+<code class="docutils literal notranslate"><span class="pre">ignore_singular_values:</span> <span class="pre">true</span></code> (unit singular vectors, rescaled afterwards).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">growing.normalization.normalization_type:</span> <span class="pre">gradmax_normalization</span></code>, together with
+<code class="docutils literal notranslate"><span class="pre">growing.normalization.gradmax_scale:</span> <span class="pre">0.5</span></code> (<span class="math notranslate nohighlight">\(s\)</span>), which is set in the top-level
+configs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">extension_scaling:</span> <span class="pre">[1,</span> <span class="pre">1]</span></code>: the rescaled weights are used as they are, with no line
+search.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">batch_limit:</span> <span class="pre">1</span></code>: one batch for <span class="math notranslate nohighlight">\(\Gamma_\ell\)</span>.</p></li>
+</ul>
+</section>
+<section id="mapping-of-the-paper-s-setup-to-the-configs">
+<span id="mapping-of-the-papers-setup-to-the-configs"></span><h2>Mapping of the paper’s setup to the configs<a class="headerlink" href="#mapping-of-the-paper-s-setup-to-the-configs" title="Link to this heading">#</a></h2>
+<p>The values below are those of <code class="docutils literal notranslate"><span class="pre">gradmax_wrn.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">gradmax_vgg.yaml</span></code>, after
+composition. “Reference” means the reference implementation.</p>
+<p><strong>Model, data and optimisation</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Paper / reference</p></th>
+<th class="head"><p>Agronomy</p></th>
+<th class="head"><p>Config key</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Seed width</p></td>
+<td><p>1/4 of the target width (<code class="docutils literal notranslate"><span class="pre">block_width_multiplier=0.25</span></code> for WRN, <code class="docutils literal notranslate"><span class="pre">width_multiplier=0.25</span></code> for VGG)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.25</span></code> (for VGG, only some layers are reduced, see <a class="reference internal" href="#gradmax-deviations"><span class="std std-ref">Known deviations</span></a>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">model.reduction_factor</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>WRN architecture</p></td>
+<td><p>WRN-28-1: stem conv, 3 stages of 4 pre-activation basic blocks, widths 16/32/64, resolution 32→16→8, no dropout</p></td>
+<td><p>gromo pre-activation ResNet: 3 stages of 4 blocks, widths 16/32/64, resolution <strong>32→32→16</strong>, no dropout; 94 650 parameters at the seed and 367 674 at full width (CIFAR-10)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">model=wrn28_1_dropout</span></code>, <code class="docutils literal notranslate"><span class="pre">model.dropout_rate:</span> <span class="pre">0.0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>VGG architecture</p></td>
+<td><p>8 convolutions, downsampling with stride-2 convolutions, classifier = one stride-2 <span class="math notranslate nohighlight">\(3 \times 3\)</span> convolution</p></td>
+<td><p>8 convolutions with MaxPool after each stage, one linear classifier; 2 367 946 parameters at the seed and 9 225 610 at full width (CIFAR-10)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">model=vgg11</span></code>, <code class="docutils literal notranslate"><span class="pre">model.number_of_fc_layers:</span> <span class="pre">1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Normalisation layers</p></td>
+<td><p>VGG: none. WRN: none between the two convolutions of a block, but the pre-activation BatchNorm of each block and the final BatchNorm are kept</p></td>
+<td><p>none in either network</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">model.normalization:</span> <span class="pre">null</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Activation</p></td>
+<td><p>ReLU, with <code class="docutils literal notranslate"><span class="pre">relu1</span></code> (<span class="math notranslate nohighlight">\(f'(0)=1\)</span>) after every grown layer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">relu_derivative_one_at_zero</span></code> after every layer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">model.activation</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Optimiser</p></td>
+<td><p>SGD, Nesterov momentum 0.9</p></td>
+<td><p>same</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">optimizer=sgd_nesterov</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Learning rate</p></td>
+<td><p>0.1 (WRN), 0.05 (VGG), from the paper’s sweep on the baselines</p></td>
+<td><p>0.1 / 0.05</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">optimizer.lr</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Weight decay</p></td>
+<td><p>L2 penalty <span class="math notranslate nohighlight">\(\lambda \lVert w \rVert^2\)</span> added to the loss, <span class="math notranslate nohighlight">\(\lambda = 2 \times 10^{-4}\)</span>, so the gradient term is <span class="math notranslate nohighlight">\(2\lambda w\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(4 \times 10^{-4}\)</span>: PyTorch’s <code class="docutils literal notranslate"><span class="pre">weight_decay</span></code> adds <span class="math notranslate nohighlight">\(\lambda' w\)</span> to the gradient, so <span class="math notranslate nohighlight">\(\lambda' = 2\lambda\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">optimizer.weight_decay</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>LR schedule</p></td>
+<td><p>cosine decay to 0 over the 78 000 iterations, updated at every iteration, no warm-up</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CosineAnnealingLR</span></code> with <code class="docutils literal notranslate"><span class="pre">eta_min:</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">T_max:</span> <span class="pre">214</span></code>, updated once per SGD step (see below)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lr_scheduler=cosine_annealing</span></code>, <code class="docutils literal notranslate"><span class="pre">lr_scheduler.scheduler_object.T_max</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Batch size</p></td>
+<td><p>128</p></td>
+<td><p>128</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">general.batch_size</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Train / validation</p></td>
+<td><p>the full 50 000 training images; test accuracy reported, no model selection</p></td>
+<td><p>no validation split</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dataset_config.split_train_val:</span> <span class="pre">0.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Augmentation</p></td>
+<td><p>2-pixel zero padding, random <span class="math notranslate nohighlight">\(32 \times 32\)</span> crop, horizontal flip; pixels scaled to <span class="math notranslate nohighlight">\([0, 1]\)</span></p></td>
+<td><p>4-pixel reflect padding, random crop, horizontal flip, per-channel mean/std normalisation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dataset_config=cifar10</span></code> or <code class="docutils literal notranslate"><span class="pre">cifar100</span></code> (<code class="docutils literal notranslate"><span class="pre">transforms.augmented</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Seeds</p></td>
+<td><p>3 seeds per setting</p></td>
+<td><p>0, 1, 2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">general.seed</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Growth</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Paper / reference</p></th>
+<th class="head"><p>Agronomy</p></th>
+<th class="head"><p>Config key</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Initialisation of new neurons</p></td>
+<td><p>GradMax: incoming weights 0, outgoing weights from the SVD</p></td>
+<td><p>same, with <span class="math notranslate nohighlight">\(1 \times 1\)</span> outgoing kernels (see above)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">growing=gradmax</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Rescaling of the outgoing weights</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.5 \times\)</span> mean norm of the existing neurons (paper, WRN code); fixed norm 0.5 in the VGG code (<code class="docutils literal notranslate"><span class="pre">grow_scale_method='fixed'</span></code>)</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.5 \times\)</span> mean norm for both networks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">growing.normalization.gradmax_scale</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Batch for <span class="math notranslate nohighlight">\(\Gamma_\ell\)</span></p></td>
+<td><p>one training minibatch of 128</p></td>
+<td><p>one batch of 128</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">growing.batch_limit:</span> <span class="pre">1</span></code> (in <code class="docutils literal notranslate"><span class="pre">growing/gradmax.yaml</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Layers grown per step</p></td>
+<td><p>all shrunk layers at once</p></td>
+<td><p>all growable layers at once</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.layer_order:</span> <span class="pre">[-1]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Neurons per layer and step</p></td>
+<td><p>1/4 of the seed width</p></td>
+<td><p><span class="math notranslate nohighlight">\((M_\ell^{\text{target}} - M_\ell^{\text{seed}}) / G\)</span>, rounded down</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">growing.planned_growing_steps</span></code> (set to <code class="docutils literal notranslate"><span class="pre">schedule.growth_steps_per_layer</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Start of growth</p></td>
+<td><p>iteration 10 000</p></td>
+<td><p>after <span class="math notranslate nohighlight">\(W + e = 32.4\)</span> epochs (iteration 12 636)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.growth_warmup_steps:</span> <span class="pre">26</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Spacing</p></td>
+<td><p>2 500 iterations</p></td>
+<td><p><span class="math notranslate nohighlight">\(e = 6.4\)</span> epochs (2 496 iterations)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.epochs_between_growth:</span> <span class="pre">6.4</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Number of growth steps</p></td>
+<td><p>12</p></td>
+<td><p><span class="math notranslate nohighlight">\(G = 12\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.growth_steps_per_layer:</span> <span class="pre">12</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Training after the last growth</p></td>
+<td><p>40 500 iterations (≈103.8 epochs)</p></td>
+<td><p><span class="math notranslate nohighlight">\(A = 104\)</span> epochs (40 560 iterations)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schedule.training_steps_after_growth:</span> <span class="pre">104</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Total training</p></td>
+<td><p>200 epochs (78 000 iterations)</p></td>
+<td><p>206.8 epochs (80 652 iterations)</p></td>
+<td><p>follows from the four values above</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="from-iterations-to-epochs">
+<h3>From iterations to epochs<a class="headerlink" href="#from-iterations-to-epochs" title="Link to this heading">#</a></h3>
+<p>The reference schedule counts iterations, while agronomy’s schedule counts epochs. We
+write <span class="math notranslate nohighlight">\(W\)</span>, <span class="math notranslate nohighlight">\(e\)</span>, <span class="math notranslate nohighlight">\(G\)</span>, <span class="math notranslate nohighlight">\(A\)</span> for <code class="docutils literal notranslate"><span class="pre">schedule.growth_warmup_steps</span></code>,
+<code class="docutils literal notranslate"><span class="pre">schedule.epochs_between_growth</span></code>, <code class="docutils literal notranslate"><span class="pre">schedule.growth_steps_per_layer</span></code> and
+<code class="docutils literal notranslate"><span class="pre">schedule.training_steps_after_growth</span></code>. With <code class="docutils literal notranslate"><span class="pre">layer_order:</span> <span class="pre">[-1]</span></code>, the schedule is:</p>
+<ol class="arabic simple">
+<li><p><span class="math notranslate nohighlight">\(W\)</span> full SGD epochs;</p></li>
+<li><p><span class="math notranslate nohighlight">\(G\)</span> times: <span class="math notranslate nohighlight">\(\lfloor e \rfloor\)</span> full epochs, then one partial epoch on a fraction
+<span class="math notranslate nohighlight">\(e - \lfloor e \rfloor\)</span> of the batches, then one growth step of all layers;</p></li>
+<li><p><span class="math notranslate nohighlight">\(A\)</span> full epochs.</p></li>
+</ol>
+<p>The <span class="math notranslate nohighlight">\(g\)</span>-th growth step therefore happens after <span class="math notranslate nohighlight">\(W + g\,e\)</span> epochs. The run sees
+<span class="math notranslate nohighlight">\(W + G e + A\)</span> epochs of data, split into <span class="math notranslate nohighlight">\(W + G \lceil e \rceil + A\)</span> SGD steps. Full and
+partial epochs both count as one SGD step, and the learning-rate scheduler is stepped
+once per SGD step, never on growth steps. <code class="docutils literal notranslate"><span class="pre">T_max</span></code> must therefore equal
+<span class="math notranslate nohighlight">\(W + G \lceil e \rceil + A = 26 + 12 \cdot 7 + 104 = 214\)</span>. If <code class="docutils literal notranslate"><span class="pre">T_max</span></code> is smaller,
+<code class="docutils literal notranslate"><span class="pre">CosineAnnealingLR</span></code> (which is periodic) increases the learning rate again after <code class="docutils literal notranslate"><span class="pre">T_max</span></code>
+steps. Keep <code class="docutils literal notranslate"><span class="pre">T_max</span></code> in sync whenever you change the schedule.</p>
+<p>With 50 000 training images and batches of 128 (the last, incomplete batch is dropped,
+as in the reference), an epoch has 390 iterations. The reference grows at iterations
+<span class="math notranslate nohighlight">\(t_g = 10\,000 + 2\,500\,(g - 1)\)</span> for <span class="math notranslate nohighlight">\(g = 1, \dots, 12\)</span>, and stops at 78 000. The
+spacing translates to <span class="math notranslate nohighlight">\(e = 2500 / 390 \approx 6.4\)</span> (6 epochs plus 156 batches = 2 496
+iterations). The shipped warm-up <span class="math notranslate nohighlight">\(W = 26 \approx 10\,000 / 390\)</span> ignores the fact that
+the first growth comes <span class="math notranslate nohighlight">\(e\)</span> epochs after the warm-up. As a result, every growth step
+happens about one spacing later than in the reference (iterations 12 636 to 40 092
+instead of 10 000 to 37 500), and the run is 3.4% longer.</p>
+</section>
+</section>
+<section id="running-the-experiments">
+<h2>Running the experiments<a class="headerlink" href="#running-the-experiments" title="Link to this heading">#</a></h2>
+<section id="setup">
+<h3>Setup<a class="headerlink" href="#setup" title="Link to this heading">#</a></h3>
+<p>Install agronomy from a clone as described in <a class="reference internal" href="index.html#reproducing-setup"><span class="std std-ref">Common setup</span></a>, with the
+<code class="docutils literal notranslate"><span class="pre">wandb</span></code> extra: the configs log to Weights &amp; Biases. CIFAR is downloaded on first use.
+From the root of the clone:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>wandb<span class="w">                         </span><span class="c1"># add `--extra slurm` for a SLURM cluster</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">WANDB_KEY</span><span class="o">=</span>&lt;your-api-key&gt;<span class="w">               </span><span class="c1"># or log in once with `uv run wandb login`</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AGRONOMY_DATA_DIR</span><span class="o">=</span>/path/to/data<span class="w">        </span><span class="c1"># CIFAR download location (default ./data)</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AGRONOMY_OUTPUT_DIR</span><span class="o">=</span>/path/to/outputs<span class="w">   </span><span class="c1"># run directories (default ./outputs)</span>
+</pre></div>
+</div>
+<p>To use another tracker, add one of these overrides to any command below:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tracker=mlflow</span></code>: needs no extra; the SQLite store is in <code class="docutils literal notranslate"><span class="pre">$AGRONOMY_OUTPUT_DIR/mlflow</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tracker=wandb_offline</span></code>: for nodes without internet; upload the runs later with
+<code class="docutils literal notranslate"><span class="pre">wandb</span> <span class="pre">sync</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tracker=none</span></code>: no tracking.</p></li>
+</ul>
+<p>The Hydra run directories, which also hold the saved models with the wandb tracker, are
+created under <code class="docutils literal notranslate"><span class="pre">$AGRONOMY_OUTPUT_DIR/hydra_outputs/</span></code>.</p>
+</section>
+<section id="grown-models">
+<h3>Grown models<a class="headerlink" href="#grown-models" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># WRN-28-1, CIFAR-10, seed 0</span>
+uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>gradmax_wrn
+<span class="c1"># Another cell of the grid</span>
+uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>gradmax_wrn<span class="w"> </span><span class="nv">dataset_config</span><span class="o">=</span>cifar100<span class="w"> </span>general.seed<span class="o">=</span><span class="m">1</span>
+<span class="c1"># Whole WRN grid: CIFAR-10/100 x seeds 0, 1, 2 (6 runs)</span>
+uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>gradmax_wrn_sweep<span class="w"> </span>-m
+
+<span class="c1"># VGG-11, CIFAR-10, seed 0</span>
+uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>gradmax_vgg
+<span class="c1"># There is no VGG sweep file: give the grid on the command line (6 runs)</span>
+uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>gradmax_vgg<span class="w"> </span>-m<span class="w"> </span><span class="nv">dataset_config</span><span class="o">=</span>cifar10,cifar100<span class="w"> </span>general.seed<span class="o">=</span><span class="m">0</span>,1,2
+</pre></div>
+</div>
+<p>The paper reports VGG-11 on CIFAR-10 only, so <code class="docutils literal notranslate"><span class="pre">dataset_config=cifar10</span> <span class="pre">general.seed=0,1,2</span></code>
+is enough to compare with Table 1.</p>
+</section>
+<section id="gradmax-baselines">
+<span id="baselines"></span><h3>Baselines<a class="headerlink" href="#gradmax-baselines" title="Link to this heading">#</a></h3>
+<p>The paper compares the grown models with the seed architecture trained without growth
+(<em>Baseline-S</em>) and with the target architecture trained from scratch (<em>Baseline-B</em>).
+Both are trained for 200 epochs. The overrides below remove all growth steps and train
+for 200 epochs (with <code class="docutils literal notranslate"><span class="pre">T_max</span></code> updated to match):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># WRN-28-1 Baseline-S (seed width): 6 runs</span>
+uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>gradmax_wrn<span class="w"> </span>-m<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="nv">growing</span><span class="o">=</span>none<span class="w"> </span>schedule.growth_steps_per_layer<span class="o">=</span><span class="m">0</span><span class="w"> </span>schedule.growth_warmup_steps<span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>schedule.training_steps_after_growth<span class="o">=</span><span class="m">200</span><span class="w"> </span>lr_scheduler.scheduler_object.T_max<span class="o">=</span><span class="m">200</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>tracker.experiment_name<span class="o">=</span>gradmax-small-baseline<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="nv">dataset_config</span><span class="o">=</span>cifar10,cifar100<span class="w"> </span>general.seed<span class="o">=</span><span class="m">0</span>,1,2
+
+<span class="c1"># WRN-28-1 Baseline-B (full width): add model.reduction_factor=1.0</span>
+uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>gradmax_wrn<span class="w"> </span>-m<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="nv">growing</span><span class="o">=</span>none<span class="w"> </span>schedule.growth_steps_per_layer<span class="o">=</span><span class="m">0</span><span class="w"> </span>schedule.growth_warmup_steps<span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>schedule.training_steps_after_growth<span class="o">=</span><span class="m">200</span><span class="w"> </span>lr_scheduler.scheduler_object.T_max<span class="o">=</span><span class="m">200</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>model.reduction_factor<span class="o">=</span><span class="m">1</span>.0<span class="w"> </span>tracker.experiment_name<span class="o">=</span>gradmax-big-baseline<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="nv">dataset_config</span><span class="o">=</span>cifar10,cifar100<span class="w"> </span>general.seed<span class="o">=</span><span class="m">0</span>,1,2
+</pre></div>
+</div>
+<p>For VGG-11, use the same no-growth overrides with <code class="docutils literal notranslate"><span class="pre">--config-name</span> <span class="pre">gradmax_vgg</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dataset_config=cifar10</span></code>:</p>
+<ul class="simple">
+<li><p><strong>Baseline-B</strong>: add <code class="docutils literal notranslate"><span class="pre">model.reduction_factor=1.0</span></code>.</p></li>
+<li><p><strong>Baseline-S of the paper</strong> (every convolution at 1/4 width: 16, 32, 64, 64, 128, 128,
+128, 128): add <code class="docutils literal notranslate"><span class="pre">model.reduction_factor=1.0</span> <span class="pre">'+model.hidden_channels=[16,32,64,128,128]'</span></code>
+(578 410 parameters on CIFAR-10).</p></li>
+<li><p><strong>Seed of <code class="docutils literal notranslate"><span class="pre">gradmax_vgg</span></code> without growth</strong>: use the no-growth overrides alone. This is
+not the paper’s Baseline-S, because the seed differs (see <a class="reference internal" href="#gradmax-deviations"><span class="std std-ref">Known deviations</span></a>).</p></li>
+</ul>
+<p>The runs keep the run names of the grown models (for example <code class="docutils literal notranslate"><span class="pre">WRN-28-1-cifar10-seed0</span></code>),
+so the commands above put them in separate experiments with <code class="docutils literal notranslate"><span class="pre">tracker.experiment_name</span></code>.</p>
+</section>
+<section id="on-a-slurm-cluster">
+<h3>On a SLURM cluster<a class="headerlink" href="#on-a-slurm-cluster" title="Link to this heading">#</a></h3>
+<p>Add the submitit launcher (<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span> <span class="pre">--extra</span> <span class="pre">wandb</span> <span class="pre">--extra</span> <span class="pre">slurm</span></code>) to any <code class="docutils literal notranslate"><span class="pre">-m</span></code> command. Its
+defaults ask for no GPU and a 60-minute time limit, so set at least:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>agronomy<span class="w"> </span>--config-name<span class="w"> </span>gradmax_wrn_sweep<span class="w"> </span>-m<span class="w"> </span>hydra/launcher<span class="o">=</span>submitit_slurm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>hydra.launcher.partition<span class="o">=</span>&lt;partition&gt;<span class="w"> </span>hydra.launcher.gpus_per_node<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>hydra.launcher.timeout_min<span class="o">=</span>&lt;minutes&gt;
+</pre></div>
+</div>
+</section>
+<section id="cost">
+<h3>Cost<a class="headerlink" href="#cost" title="Link to this heading">#</a></h3>
+<p>A grown run makes 214 SGD steps:</p>
+<ul class="simple">
+<li><p>206.8 epochs, that is 80 652 iterations of batch 128;</p></li>
+<li><p>12 growth steps, each computed on one batch;</p></li>
+<li><p>an evaluation of the test set after each of the 226 schedule steps.</p></li>
+</ul>
+<p>A baseline run makes 200 epochs. Reproducing the three Table 1 rows below with three
+seeds takes 27 runs (GradMax, Baseline-S and Baseline-B, for WRN-28-1 on CIFAR-10 and
+CIFAR-100 and for VGG-11 on CIFAR-10), about 5 500 CIFAR training epochs in total.</p>
+</section>
+</section>
+<section id="target-the-paper-s-results">
+<span id="target-the-papers-results"></span><h2>Target: the paper’s results<a class="headerlink" href="#target-the-paper-s-results" title="Link to this heading">#</a></h2>
+<p>Test accuracy (%) reported in <strong>Table 1 of the paper</strong> (mean ± std over 3 seeds; the
+paper’s Firefly column is a simplified Firefly that directly minimises the training
+loss). No agronomy number is reported here.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Dataset</p></th>
+<th class="head"><p>Network</p></th>
+<th class="head"><p>Baseline-S</p></th>
+<th class="head"><p>Baseline-B</p></th>
+<th class="head"><p>Random</p></th>
+<th class="head"><p>Firefly</p></th>
+<th class="head"><p>GradMax</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CIFAR-10</p></td>
+<td><p>WRN-28-1</p></td>
+<td><p>89.9 ± 0.3</p></td>
+<td><p>92.9 ± 0.2</p></td>
+<td><p>90.6 ± 0.2</p></td>
+<td><p>90.8 ± 0.3</p></td>
+<td><p>91.1 ± 0.1</p></td>
+</tr>
+<tr class="row-odd"><td><p>CIFAR-10</p></td>
+<td><p>VGG-11</p></td>
+<td><p>84.1 ± 0.1</p></td>
+<td><p>86.6 ± 0.3</p></td>
+<td><p>83.8 ± 0.6</p></td>
+<td><p>84.0 ± 0.2</p></td>
+<td><p>84.4 ± 0.4</p></td>
+</tr>
+<tr class="row-even"><td><p>CIFAR-100</p></td>
+<td><p>WRN-28-1</p></td>
+<td><p>63.7 ± 0.0</p></td>
+<td><p>69.3 ± 0.1</p></td>
+<td><p>66.7 ± 0.4</p></td>
+<td><p>66.5 ± 0.1</p></td>
+<td><p>66.8 ± 0.2</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The paper gives no number for VGG-11 on CIFAR-100. The Random and Firefly columns have
+no shipped config.</p>
+<p>The reference code has no validation split and no model selection, so compare these
+numbers with the test accuracy at the end of training, logged as
+<code class="docutils literal notranslate"><span class="pre">performance/accuracy/final_test</span></code>. Without a validation split, the logged
+<code class="docutils literal notranslate"><span class="pre">performance/accuracy/best_test</span></code> is this same final value.</p>
+</section>
+<section id="gradmax-deviations">
+<span id="known-deviations"></span><h2>Known deviations<a class="headerlink" href="#gradmax-deviations" title="Link to this heading">#</a></h2>
+<p>Unless stated otherwise, the effect of these deviations has not been measured.</p>
+<section id="architecture">
+<h3>Architecture<a class="headerlink" href="#architecture" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>VGG-11 seed and grown layers.</strong> gromo’s VGG builder applies <code class="docutils literal notranslate"><span class="pre">reduction_factor</span></code>
+only to the convolutions that are not the last of their stage, and grows only the
+layers that follow a reduced convolution. With <code class="docutils literal notranslate"><span class="pre">reduction_factor:</span> <span class="pre">0.25</span></code>, the seed is
+therefore 64, 128, 64, 256, 128, 512, 128, 512 channels instead of 16, 32, 64, 64,
+128, 128, 128, 128. It has 2 367 946 parameters (26% of the full network) instead of
+about 6% for a 1/4-width VGG-11. Only the first convolution of stages 3, 4 and 5 grows
+(by 16, 32 and 32 channels per step), instead of all 8 layers. The VGG runs therefore
+do not test the paper’s VGG setting. Their gap to the paper’s Baseline-S is not
+comparable with the paper’s, and no override fixes this.</p></li>
+<li><p><strong>VGG-11 downsampling and classifier.</strong> The reference network has no MaxPool: it
+downsamples with stride-2 convolutions and classifies with a stride-2 <span class="math notranslate nohighlight">\(3 \times 3\)</span>
+convolution. gromo’s VGG uses MaxPool after each stage and a linear classifier. Its
+convolutions also have biases, which the reference’s do not.</p></li>
+<li><p><strong>WRN-28-1 resolution.</strong> gromo’s ResNet builder skips the downsampling of the second
+stage for small inputs, so the shipped network works at 32, 32 and 16 pixels instead
+of 32, 16 and 8. The parameter count is the same, but the activations, and hence the
+compute, of stages 2 and 3 are 4 times larger. Add <code class="docutils literal notranslate"><span class="pre">+model.skip_first_downsample=false</span></code>
+to obtain the 32→16→8 network of the paper.</p></li>
+<li><p><strong>WRN-28-1 normalisation.</strong> The paper’s “networks without batch norm” are, in the
+reference code (<code class="docutils literal notranslate"><span class="pre">normalization_type='none'</span></code>), networks without the BatchNorm between
+the two convolutions of a block. The pre-activation BatchNorm of every block and the
+final BatchNorm are kept. <code class="docutils literal notranslate"><span class="pre">model.normalization:</span> <span class="pre">null</span></code> removes all of them, so
+agronomy’s WRN has no normalisation layer at all. This changes the baselines as much
+as the grown models.</p></li>
+<li><p><strong>Initialisation.</strong> The reference uses He-normal initialisation (fan-in) for every
+convolution. gromo’s ResNet keeps PyTorch’s default initialisation, whose standard
+deviation is about 0.41 times the He-normal one. gromo’s VGG uses Kaiming-normal
+initialisation with fan-out. In a network without normalisation, the initial scale can
+matter.</p></li>
+</ul>
+</section>
+<section id="growth">
+<h3>Growth<a class="headerlink" href="#growth" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Restricted outgoing kernels.</strong> As explained above, the outgoing kernels of new
+neurons are <span class="math notranslate nohighlight">\(1 \times 1\)</span> kernels at the centre of the <span class="math notranslate nohighlight">\(3 \times 3\)</span> filter (gromo’s
+default restricted convolution). The paper uses full <span class="math notranslate nohighlight">\(3 \times 3\)</span> kernels. This is a
+constrained version of the paper’s GradMax, so the initial gradient norm can only be
+smaller. After growth, SGD trains the full kernels.</p></li>
+<li><p><strong>Growth timing and length.</strong> As explained in the previous section, the shipped
+schedule grows about one spacing (2 600 iterations) later than the reference at every
+step, and trains for 206.8 epochs instead of 200. The paper’s schedule ablation (on ImageNet)
+finds earlier growth better. Adding <code class="docutils literal notranslate"><span class="pre">schedule.growth_warmup_steps=19</span> <span class="pre">lr_scheduler.scheduler_object.T_max=207</span></code> gives growth at iterations 9 906 to 37 362 and
+77 922 iterations in total (199.8 epochs).</p></li>
+<li><p><strong>VGG rescaling.</strong> The reference VGG config sets new outgoing weights to a fixed norm
+of 0.5 (<code class="docutils literal notranslate"><span class="pre">grow_scale_method='fixed'</span></code>). Both configs use <span class="math notranslate nohighlight">\(0.5 \times\)</span> the mean norm of
+the existing neurons, as the paper’s text and the reference WRN config do. The paper’s
+ablation on ImageNet shows no visible difference between the two rescalings.</p></li>
+<li><p><strong>Exactly zero incoming weights.</strong> Section 4.2 of the paper states that the weights
+that would otherwise be zero are initialised to small random values of norm
+<span class="math notranslate nohighlight">\(\varepsilon = 10^{-4}\)</span>. In the reference code, <span class="math notranslate nohighlight">\(\varepsilon\)</span> scales the incoming
+weights, and the released CIFAR configs set it to 0 (<code class="docutils literal notranslate"><span class="pre">grow_epsilon</span> <span class="pre">=</span> <span class="pre">0</span></code>). Agronomy
+also uses exact zeros, so growth preserves the function exactly.</p></li>
+</ul>
+</section>
+<section id="optimisation-and-data">
+<h3>Optimisation and data<a class="headerlink" href="#optimisation-and-data" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Momentum after growth.</strong> After each growth step, agronomy creates a new optimiser,
+so the momentum buffers of all weights are reset, 12 times per run. The reference
+copies the momentum of the existing weights and starts the new weights at zero
+(<code class="docutils literal notranslate"><span class="pre">carry_optimizer=True</span></code>). The schedule itself continues from where it was.</p></li>
+<li><p><strong>LR update granularity.</strong> The cosine schedule is updated once per SGD step (a full or
+partial epoch) instead of once per iteration. The partial epochs, 0.4 epoch long, count
+as a full step.</p></li>
+<li><p><strong>Data pipeline.</strong> The padding (4 pixels, reflect instead of 2 pixels, zeros) and the
+per-channel mean/std normalisation of the inputs differ from the reference (see the
+table). The effect is expected to be small.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="index.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Reproducing published experiments</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="eeg.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">EEG: growing the classification head for inter-subject variability</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-experiment">The experiment</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gradmax-as-implemented">GradMax as implemented</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mapping-of-the-paper-s-setup-to-the-configs">Mapping of the paper’s setup to the configs</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#from-iterations-to-epochs">From iterations to epochs</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-the-experiments">Running the experiments</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#setup">Setup</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#grown-models">Grown models</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gradmax-baselines">Baselines</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#on-a-slurm-cluster">On a SLURM cluster</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cost">Cost</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#target-the-paper-s-results">Target: the paper’s results</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gradmax-deviations">Known deviations</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#architecture">Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#growth">Growth</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#optimisation-and-data">Optimisation and data</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reproducing/gradmax.md.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, Théo Rudkiewicz.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
