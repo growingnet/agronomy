@@ -1,37 +1,43 @@
 # Hydra Configuration (`hydra/`)
 
-Controls Hydra output directories and SLURM job launcher settings.
+Controls the Hydra output directories. Launchers (e.g. SLURM) are chosen on the
+command line.
 
-## Output Paths (`custom_paths.yaml`)
+## Output Paths (`default_paths.yaml`)
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `run.dir` | str | `${HOME}/tau_frugal/${USER}/hydra_outputs/outputs/${date}/${time}` | Output directory for single runs. |
-| `sweep.dir` | str | `${HOME}/tau_frugal/${USER}/hydra_outputs/multirun/${date}/${time}` | Output directory for multi-run sweeps. |
+| `run.dir` | str | `${paths.output_dir}/hydra_outputs/outputs/${date}/${time}` | Output directory for single runs. |
+| `sweep.dir` | str | `${paths.output_dir}/hydra_outputs/multirun/${date}/${time}` | Output directory for multi-run sweeps. |
 | `sweep.subdir` | str | `${hydra.job.num}` | Subdirectory per sweep job. |
 
-## SLURM Launchers (`launcher/`)
+`paths.output_dir` is set in `config.yaml` from the environment variable
+`AGRONOMY_OUTPUT_DIR` (default `./outputs`).
 
-Used for `--multirun` sweeps on SLURM clusters via the `hydra-submitit-launcher` plugin.
+## SLURM launcher
 
-### Common Parameters
+`--multirun` sweeps run sequentially by default. To submit each job to a SLURM
+cluster, install the `slurm` extra (`uv sync --extra slurm`, which installs
+`hydra-submitit-launcher`) and select its launcher:
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `partition` | str | varies | SLURM partition name. |
-| `gpus_per_node` | int | `1` | GPUs per node. |
-| `nodes` | int | `1` | Number of nodes. |
-| `timeout_min` | int | `1440` | Job timeout in minutes (24 hours). |
-| `cpus_per_task` | int | `5` | CPUs per task. |
-| `tasks_per_node` | int | `1` | Tasks per node. |
-| `gres` | str | `gpu:1` | Generic resource request. |
-| `array_parallelism` | int | `256` | Maximum concurrent array jobs. |
-| `signal_delay_s` | int | `120` | Delay before sending signal for timeout. |
-| `exclude` | str \| null | varies | Nodes to exclude. |
+```bash
+agronomy --config-name=<config> -m hydra/launcher=submitit_slurm \
+    hydra.launcher.partition=<partition> hydra.launcher.timeout_min=1440 \
+    hydra.launcher.gpus_per_node=1 hydra.launcher.cpus_per_task=5
+```
 
-### Available Launcher Configs
+To reuse cluster-specific settings, put a launcher config in your own config
+directory, e.g. `<dir>/hydra/launcher/my_cluster.yaml`:
 
-| Config | Cluster | Partition |
-|--------|---------|-----------|
-| `margaret_submitit.yaml` | Margaret | `tau` |
-| `titanic_submitit.yaml` | Titanic | `besteffort` |
+```yaml
+# @package hydra.launcher
+defaults:
+  - submitit_slurm
+partition: <partition>
+timeout_min: 1440
+gpus_per_node: 1
+cpus_per_task: 5
+exclude: null  # nodes to avoid, e.g. "node01,node02"
+```
+
+and run `agronomy ... -m hydra.searchpath=[file://<dir>] hydra/launcher=my_cluster`.

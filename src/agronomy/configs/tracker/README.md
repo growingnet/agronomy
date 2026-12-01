@@ -1,25 +1,26 @@
 # Experiment tracking (`tracker/`)
 
-Selects and configures the experiment-tracking backend. Replaces the former
-`mlflow/` group. Pick a backend with `tracker=<name>`:
+Selects and configures the experiment-tracking backend. Pick a backend with
+`tracker=<name>`:
 
 ```bash
-python train_and_grow.py                       # MLflow (default)
-python train_and_grow.py tracker=wandb          # WandB online
-python train_and_grow.py tracker=wandb_offline  # WandB offline (no internet)
-python train_and_grow.py tracker=none           # tracking disabled
+agronomy                         # MLflow (default)
+agronomy tracker=wandb           # WandB online (needs the `wandb` extra)
+agronomy tracker=wandb_offline   # WandB offline (no internet)
+agronomy tracker=none            # tracking disabled
 ```
 
 ## Available configs
 
 | Config | Backend | Notes |
 |--------|---------|-------|
-| `mlflow.yaml` | mlflow | Default. SQLite store under `~/tau_frugal/$USER/mlflow` (was `mlflow/iceberg`). |
-| `mlflow_files.yaml` | mlflow | File store `~/tau_frugal/$USER/mlruns` (was `mlflow/iceberg_files`). |
-| `mlflow_local.yaml` | mlflow | Local `./mlruns` (was `mlflow/default`). |
-| `wandb.yaml` | wandb | Online W&B; models saved locally, not uploaded. |
-| `wandb_offline.yaml` | wandb | Offline mode for SLURM nodes; `wandb sync` later. |
+| `mlflow.yaml` | mlflow | Default. SQLite store and artifacts under `${paths.output_dir}/mlflow` (`$AGRONOMY_OUTPUT_DIR`, default `./outputs`). View with `mlflow ui --backend-store-uri sqlite:///<output_dir>/mlflow/mlflow.db`. |
+| `wandb.yaml` | wandb | Online W&B; models saved locally, not uploaded. Set `tracker.entity` to your team. |
+| `wandb_offline.yaml` | wandb | Offline mode (e.g. compute nodes without internet); `wandb sync` later. |
 | `none.yaml` | none | No tracking; model still written to the run dir. |
+
+SQLite stores can be unreliable on network file systems; there, prefer a file
+store (`tracker.tracking_uri=file:<dir>`) or an MLflow server.
 
 ## Common parameters
 

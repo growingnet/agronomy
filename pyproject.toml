@@ -43,9 +43,10 @@ slurm = ["hydra-submitit-launcher>=1.2.0"]
 agronomy = "agronomy.train_and_grow:main"
 
 [project.urls]
-Homepage = "https://github.com/TheoRudkiewicz/agronomy"
-Source = "https://github.com/TheoRudkiewicz/agronomy"
-Issues = "https://github.com/TheoRudkiewicz/agronomy/issues"
+Homepage = "https://growingnet.github.io/agronomy/"
+Documentation = "https://growingnet.github.io/agronomy/"
+Source = "https://github.com/growingnet/agronomy"
+Issues = "https://github.com/growingnet/agronomy/issues"
 
 # Development-only groups: never published (PEP 735).
 [dependency-groups]

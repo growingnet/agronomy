@@ -14,5 +14,8 @@ part of an experiment is set in `Hydra <https://hydra.cc>`_ configs.
 .. toctree::
    :maxdepth: 2
 
+   Installation <installation>
+   Reproducing published experiments <reproducing/index>
+   Contributing <contributing>
    API reference <api>
    Release notes <whats_new>

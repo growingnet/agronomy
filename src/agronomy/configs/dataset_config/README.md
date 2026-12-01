@@ -6,7 +6,7 @@ Defines how datasets are loaded, split, and transformed.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `path` | str | `${oc.env:HOME}/datasets` | Root directory where datasets are stored/downloaded. |
+| `path` | str | `${paths.data_dir}` | Root directory where datasets are stored/downloaded (`$AGRONOMY_DATA_DIR`, default `./data`). |
 | `split_train_val` | float | `0.05` | Fraction of training data reserved for validation. Set to `0.0` to disable validation. |
 
 ## Per-Dataset Parameters
@@ -22,13 +22,22 @@ Defines how datasets are loaded, split, and transformed.
 | `sources.test.extra_args` | dict | varies | Keyword arguments passed to the dataset constructor for the test split. |
 | `transforms.standard` | Compose | **required** | Transform pipeline for validation, test, and growth evaluation. |
 | `transforms.augmented` | Compose | optional | Transform pipeline for training. Training uses `"augmented"` iff this **key** exists under `transforms` (membership), not iff the value is non-null—omit the key to use `standard` for training, rather than `augmented: null`. |
-| `cutmix_prob` | float | `0.0` | Probability of CutMix augmentation during training. `0.0` disables it. |
+| `cutmix_prob` | float | `0.0` | Must be `0.0`: CutMix is not supported (a positive value raises `NotImplementedError`). |
 | `targets_field` | str | (auto) | Attribute name for targets if non-standard (e.g., `_labels` for Food101). |
 | `used_classes` | int \| null | `null` | If set, only use this many classes (subset selection). |
 
+## Pre-split datasets (`split_factory`)
+
+Instead of the `dataset` / `sources` / `transforms` blocks, a dataset config can
+define `split_factory`: a Hydra `_target_` that returns the `(train, val, test)`
+datasets. Agronomy then builds the DataLoaders (train shuffled with `drop_last`,
+val/test in order; all with a generator seeded with `general.seed`). This is how
+the EEG use case loads its data (`dry-ricker.yaml`, code in `use_cases/eeg`).
+
 ## EEG-Specific Parameters (`dry-ricker.yaml`)
 
-The `dry-ricker` dataset uses a completely different loading path and has its own set of parameters:
+The `dry-ricker` dataset (EEG use case, needs `uv sync --group eeg`) uses a
+`split_factory` and has its own set of parameters:
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -48,27 +57,17 @@ The `dry-ricker` dataset uses a completely different loading path and has its ow
 
 | Config | Dataset | Classes |
 |--------|---------|---------|
+| `fake.yaml` | Random images (`torchvision.datasets.FakeData`, no download; for tests) | 10 |
 | `mnist.yaml` | MNIST handwritten digits | 10 |
-| `fashion-mnist.yaml` | Fashion-MNIST | 10 |
 | `cifar10.yaml` | CIFAR-10 | 10 |
 | `cifar100.yaml` | CIFAR-100 | 100 |
-| `addnist.yaml` | AddNIST (NAS small benchmark, `tools.datasets.AddNIST`) | 20 |
-| `multnist.yaml` | MultNIST (NAS small benchmark, `tools.datasets.MultNIST`) | 10 |
-| `cifartile.yaml` | CIFARTile (NAS small benchmark, `tools.datasets.CIFARTile`) | 4 |
-| `gutenberg.yaml` | Gutenberg (NAS small benchmark, `tools.datasets.Gutenberg`) | 6 |
-| `geoclassing.yaml` | GeoClassing (NAS small benchmark, `tools.datasets.GeoClassing`) | 10 |
-| `chesseract.yaml` | Chesseract (NAS small benchmark, `tools.datasets.Chesseract`) | 3 |
-| `food101.yaml` | Food-101 | 101 |
-| `dry-ricker.yaml` | Dry-Ricker EEG | 5 |
-
-## NAS small benchmarks: training augmentation
-
-Several NCL / Figshare benchmarks load **NumPy** arrays (`NpyWebDataset` in `tools.datasets`). For those, training uses `transforms.augmented` when present. List **`torchvision.transforms.ToTensor` first**, then tensor-space ops (flips, `tools.augmentations.PerChannelRandomAffine`, etc.). Validation and test use `transforms.standard` only.
-
-**Downloading:** scripted fetch uses Figshare `ndownloader` URLs in `tools.datasets` (see `_figshare_article_zip_url`) so archives land under `dataset_config.path` without relying on the NCL browser UI.
-
-Custom tensor-space augmentation classes (e.g. `PerChannelRandomAffine`, `RandomRot90`) live in [`tools/augmentations.py`](../../../tools/augmentations.py) and are referenced from YAML via `_target_`. Configs **addnist**, **multnist**, **cifartile**, and **geoclassing** define `transforms.augmented`; **gutenberg** and **chesseract** omit it (training uses `standard`).
+| `dry-ricker.yaml` | StarVEP dry-electrode EEG (binary window classification) | 2 |
 
 ## Adding a New Dataset
 
-See the [main CONFIGURATION.md](../../CONFIGURATION.md#how-to-add-a-new-dataset) for step-by-step instructions.
+Create `<name>.yaml` with `defaults: [base, _self_]`, a `name`, `num_classes`, and
+either a `dataset` block (`_target_` of a torchvision-style dataset class, with
+`sources.train.extra_args` / `sources.test.extra_args` and `transforms.standard`,
+optionally `transforms.augmented`; see `cifar10.yaml`) or a `split_factory` (see
+above). Keep it in your own config directory and add it with `--config-dir <dir>`
+or `hydra.searchpath=[file://<dir>]`.

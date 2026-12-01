@@ -21,7 +21,7 @@ Controls the line search procedure used during growth steps to find the optimal 
 
 ## Setter API
 
-`hydra_script.line_search.line_search` accepts a `setter:
+`agronomy.line_search.line_search` accepts a `setter:
 Callable[[GrowingContainer, float], None]` argument that decides what
 `gamma = t**2` means in terms of the underlying scaling factors. The
 default (`default_setter`) calls
