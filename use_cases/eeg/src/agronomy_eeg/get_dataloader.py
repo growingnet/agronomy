@@ -11,10 +11,9 @@ import torch
 from imblearn.under_sampling import RandomUnderSampler  # imblearn -> 0.13.0
 from omegaconf import DictConfig
 from pyriemann.spatialfilters import Xdawn  # pyriemann n'importe quelle version
+from starvep_eeg_functions.Alignments.aligner import Aligner
+from starvep_eeg_functions.STLDataLoader import STLDataLoader
 from torch.utils.data import TensorDataset
-
-from agronomy_eeg.Alignments.aligner import Aligner
-from agronomy_eeg.STLDataLoader import STLDataLoader
 
 
 __author__ = "Théo Rudkiewicz, Sebastien Velut"

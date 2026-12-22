@@ -4,7 +4,9 @@ defaults:
   - override optimizer: adam
   - override metric: eeg_custom
   - override model: eeg_cnn
+  - override tracker: wandb
   - _self_
+
 
 tracker:
   experiment_name: "eeg-final"
@@ -29,7 +31,8 @@ schedule:
   training_steps_after_growth: 300
 
 growing:
-  statistical_threshold: 0.01
+  compute_optimal_updates_kwargs:
+    statistical_threshold: 0.1
   numerical_threshold: 1.0e-5
   batch_limit: -1
   use_projected_gradient: true
@@ -44,4 +47,4 @@ hydra:
   sweeper:
     params:
       ++dataset_config.participant: P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16, P17, P18, P19, P20, P21, P22, P23, P24
-      ++dataset_config.ncal: 4, 5, 6
+      ++dataset_config.ncal: 4

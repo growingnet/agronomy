@@ -16,11 +16,16 @@ dependencies = [
     "mne>=1.11.0,<1.12",  # 1.13 rejects the StarVEP event ids (STLDataLoader.get_epochs)
     "pyriemann>=0.10",
     "imbalanced-learn>=0.14.1",
+    "StarVEP_eeg_functions @ git+https://github.com/sebVelut/StarVEP_eeg_functions.git",
 ]
 
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+# StarVEP_eeg_functions is installed from its git URL.
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agronomy_eeg"]

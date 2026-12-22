@@ -19,8 +19,7 @@ size. Two configs ship with agronomy:
 The other models of the paper (DAG-CNN, TS-LDA, GREEN) are not shipped.
 
 :::{note}
-The full sweeps described below have not been run with agronomy yet. The numbers in
-{ref}`eeg-paper-results` are the paper's.
+The full sweeps described below have correspond to the paper's results (in part {ref}`eeg-paper-results`) and the replicated one with agronomy (in part {ref}`eeg-agronomy-results`)
 :::
 
 ## What is reproduced
@@ -47,15 +46,14 @@ $$
 A model is trained for each participant: one run is one participant and one number
 of calibration blocks, `ncal`. The calibration blocks are the first `ncal` blocks of
 the session. They are the training set, and all the preprocessing statistics are
-estimated on them.
+estimated on them. The testing set correspond to the $15 - $`ncal`$ - 1$ remaining blocks.
 
 ### Preprocessing
 
 The use-case code (package `agronomy_eeg`) applies these steps, in this order:
 
 1. **Filtering.** Each recording is resampled to 500 Hz and band-pass filtered
-   (FIR) between `fmin` = 1 Hz and `fmax` = 40 Hz. The paper states 45 Hz
-   (see {ref}`eeg-differences`).
+   (FIR) between `fmin` = 1 Hz and `fmax` = 45 Hz.
 2. **Epoching.** Each trial is cut from 0 to 2.2 s after its onset marker.
 3. **Windowing.** One window of 0.35 s starts at every sample (every 1/500 s), which
    gives $(2.2 - 0.35) \times 500 = 925$ windows per trial. That is
@@ -105,8 +103,7 @@ where $\sigma$ is a LeakyReLU of slope 0.3, as in the backbone. The model is tra
 with the cross-entropy loss (softmax on the two outputs). It has $5\,110 + 91 h$
 parameters.
 
-- **CNN** (`eeg_full`): $h = 256$ and no growth, so 28 406 parameters (the paper
-  reports 28 353).
+- **CNN** (`eeg_full`): $h = 256$ and no growth, so 28 406 parameters.
 - **GLL-CNN** (`eeg_growth`): $h$ starts at $h_0 = 10$ (6 020 parameters) and
   grows. Each growth step adds neurons to the hidden layer of the head, that is
   rows to $W_1$ and columns to $W_2$. The backbone keeps its architecture, and its
@@ -140,8 +137,7 @@ as follows.
    $\omega_j = \sqrt{\lambda_j}\, v_j$. The $k$ first neurons give the best
    least-squares fit of the residual $v_\nabla - v^*$ by $k$ neurons, to first order.
 4. **Selection.** The neurons with $\lambda_j \ge \tau$ are kept, at most
-   $k_{\max} = 10$ of them. The shipped config uses $\tau = 10^{-3}$, while the paper
-   states $\tau = 0.01$ (see {ref}`eeg-differences`).
+   $k_{\max} = 10$ of them. The shipped config uses $\tau = 10^{-2}$.
 5. **Amplitude (line search).** The update of $W_2$ is scaled by $\gamma$, and the
    input and output weights of the new neurons by $\sqrt{\gamma}$ each. The change of
    $f_\theta$ is therefore proportional to $\gamma$ at first order, with a predicted
@@ -195,7 +191,7 @@ EEG configs share. To check a value, print the composed config with `--cfg job` 
 | Dataset | Ricker patch c-VEP, dry EEG | `dataset_config` (`base_eeg.yaml`) | `dry-ricker` |
 | Participants | 24 | `dataset_config.participant` (`dataset_config/dry-ricker.yaml`); sweep in `base_eeg.yaml` | `P1`; sweep `P1` to `P24` |
 | Calibration blocks / split | 4/15 train, 1/15 val, 10/15 test | `dataset_config.ncal` | 4; sweep 4, 5, 6 |
-| Band-pass filter | 1 to 45 Hz | `dataset_config.fmin`, `dataset_config.fmax` | 1, **40** |
+| Band-pass filter | 1 to 45 Hz | `dataset_config.fmin`, `dataset_config.fmax` | 1, 45 |
 | Windows | 0.35 s, every 1/500 s | `dataset_config.window_size`, `sample_freq`, `timewise` | 0.35, 500, `time_sample` |
 | Screen frame rate (labels) | not stated | `dataset_config.fps` | 60 |
 | xDAWN components | 4 | fixed in `agronomy_eeg` | 4 |
@@ -212,7 +208,7 @@ EEG configs share. To check a value, print the composed config with `--cfg job` 
 | Grown layer | head's hidden layer | `schedule.layer_order` (`base_eeg.yaml`) | `[0]` (the only growable layer) |
 | Growth method | TINY | `growing` (`growing/fogro.yaml`) | `fogro` |
 | Maximum neurons per growth step | 10 | `schedule.growth_size` (`base_eeg.yaml`) | `[10]` |
-| Neuron threshold $\tau$ | 0.01 | `growing.compute_optimal_updates_kwargs.statistical_threshold` (`growing/compute_optimal_updates_kwargs/fogro.yaml`) | **0.001** |
+| Neuron threshold $\tau$ | 0.01 | `growing.compute_optimal_updates_kwargs.statistical_threshold` (`growing/compute_optimal_updates_kwargs/fogro.yaml`) | 0.01 |
 | Data for the growth statistics | "a subset of the training set" | `growing.batch_limit` (`base_eeg.yaml`) | -1 (all training batches) |
 | Line search | not detailed | `line_search.*` (`line_search/default.yaml`, `base_eeg.yaml`) | `alpha` 0.1, `beta` 0.5, `max_iter` 20, `epsilon` 0.001, `max_gamma` 1, `extended_search` true |
 | Epochs between growth steps | 4 | `schedule.epochs_between_growth` | 4 |
@@ -259,8 +255,8 @@ target and its code, and the loader relies on them.
 
 ### Installation
 
-The EEG code (data loading, preprocessing and model) lives in `use_cases/eeg`, as the
-package `agronomy_eeg`. It is a temporary copy of
+Some functions for the EEG code (data loading, preprocessing and model) lives in `use_cases/eeg`, as the
+package `agronomy_eeg`. The other ones are imported with
 [StarVEP_eeg_functions](https://github.com/sebVelut/StarVEP_eeg_functions), installed
 by the `eeg` dependency group. In the clone of {ref}`reproducing-setup`:
 
@@ -270,9 +266,6 @@ uv sync --group eeg                  # add `--extra slurm` for the SLURM launche
 
 The commands below run through `uv run`. Without the `eeg` group, the EEG configs
 still compose (for example with `--cfg job`), but they cannot run.
-
-MNE is pinned to `>=1.11,<1.12`: MNE 1.13 rejects the event ids of these recordings
-when it builds the epochs.
 
 (eeg-commands)=
 ## Running the experiments
@@ -333,15 +326,16 @@ uv run agronomy --config-name eeg_growth -m '++dataset_config.ncal=4' \
   `$AGRONOMY_OUTPUT_DIR/hydra_outputs/outputs/<date>/<time>/`, a sweep to
   `$AGRONOMY_OUTPUT_DIR/hydra_outputs/multirun/<date>/<time>/<job number>/`.
   Each directory holds the log `train_and_grow.log`.
-- **MLflow** (default tracker) writes to the SQLite store
+- **WanDB** (default tracker) writes in a project called `eeg-final`. You can find all the config files and metrics on the website of wandb.ai. Use `tracker=wandb` (needs the `wandb`
+  extra, `uv sync --group eeg --extra wandb`, and an API key in `WANDB_KEY`) or
+  `tracker=none` to change the tracker.
+- **MLflow** (optional tracker) writes to the SQLite store
   `$AGRONOMY_OUTPUT_DIR/mlflow/mlflow.db`, with artifacts (models, logs, growth
   schedule) in `$AGRONOMY_OUTPUT_DIR/mlflow/mlruns/`. The experiment is `eeg-final`.
   The runs are named `growth-<ncal>-<participant>` (`eeg_growth`) and
   `cnn-<ncal>-<participant>` (`eeg_full`). Browse them with
   `uv run mlflow ui --backend-store-uri sqlite:///$AGRONOMY_OUTPUT_DIR/mlflow/mlflow.db`
-  (with an absolute `AGRONOMY_OUTPUT_DIR`). Use `tracker=wandb` (needs the `wandb`
-  extra, `uv sync --group eeg --extra wandb`, and an API key in `WANDB_KEY`) or
-  `tracker=none` to change the tracker.
+  (with an absolute `AGRONOMY_OUTPUT_DIR`).
 - **Metrics.** The balanced accuracy at each step is logged as
   `performance/accuracy/{train,val,test}`. The score to compare with the paper is
   `performance/accuracy/best_test`. The other test metrics are under
@@ -358,13 +352,11 @@ of agronomy runs. They use the split with `ncal` = 4 and report the window-level
 test balanced accuracy, averaged over participants.
 :::
 
-| Model | Agronomy config | Mean balanced accuracy (paper) |
+| Model | Statistical threshold | Mean balanced accuracy |
 |---|---|---|
-| GLL-CNN | `eeg_growth` | 0.860 |
-| CNN | `eeg_full` | 0.853 (Sec. III-C); 0.83 (Sec. III-B) |
-| DAG-CNN | not shipped | 0.824 |
-| GREEN | not shipped | 0.807 |
-| TS-LDA | not shipped | 0.789 |
+| GLL-CNN | 0.01 | 86.0 |
+| CNN | --- | 85.3 |
+
 
 The paper also reports:
 
@@ -379,58 +371,64 @@ The paper also reports:
   the CNN is more accurate tend to need fewer neurons. Several low-accuracy
   participants reach 60 neurons, which the paper attributes to too few epochs.
 
+(eeg-agronomy-results)=
+## Results reported with agronomy
+:::{important}
+These are the agronomy's results. They use the split with `ncal` = 4 and report the window-level test balanced accuracy, averaged over participants. ± correspond to the standard deviation over participants.
+:::
+
+| Model | statistical threshold | Mean balanced accuracy |
+|---|---|---|
+| GLL-CNN | 0.01 | 83.7 ± 6.3 |
+| CNN | --- | 84.1 ± 6.3 |
+| GLL-CNN | 0.1 | 84.2 ± 6.1 |
+
+
+with the same participants removed (P1, P10, P17 and P23) as done in the paper:
+| Model | statistical threshold | Mean balanced accuracy |
+|---|---|---|
+| GLL-CNN | 0.01 | 84.0 ± 6.2 |
+| CNN | --- | 84.4 ± 6.3 |
+| GLL-CNN | 0.1 | 84.5 ± 6.0 |
+
+The software versions of these runs are in {ref}`eeg-versions`.
+
+(eeg-versions)=
+## Software versions
+
+Each row is one set of results. Add a row when the results are run again, and keep
+the old rows. agronomy is identified by its commit: commit the changes before a run
+so that the commit describes the code that ran. gromo and StarVEP_eeg_functions are
+installed from git, so their commit is the one `uv.lock` pins.
+
+| Results | Date | agronomy | gromo | StarVEP_eeg_functions | Python, PyTorch, MNE, pyRiemann, NumPy |
+|---|---|---|---|---|---|
+| Paper (IJCNN 2026) | *to fill* | not used (code before agronomy) | *to fill* | *to fill* | *to fill* |
+| {ref}`eeg-agronomy-results` | 2026-12-18 (environment recorded) | 0.1.0.dev0, commit `1fe53ff` + uncommitted changes | 0.3.0.dev0, [sebVelut/gromo](https://github.com/sebVelut/gromo) branch `fix/conv-in-extension-tensor-s-shape`, commit `0a4abfd` | 0.0.1, commit `72774cd` | 3.11.7, 2.15.0, 1.11.0, 0.12, 2.4.6 |
+
+To print these versions in the clone:
+
+```bash
+git describe --always --dirty   # agronomy commit; "-dirty" = uncommitted changes
+uv run python -c "
+import importlib.metadata as md, json
+for p in ['agronomy', 'agronomy-eeg', 'gromo', 'starvep-eeg-functions', 'torch', 'mne', 'pyriemann', 'numpy']:
+    d = md.distribution(p)
+    url = json.loads(d.read_text('direct_url.json') or '{}')
+    print(p, d.version, url.get('vcs_info', {}).get('commit_id', '')[:7])
+"
+```
+
 (eeg-differences)=
 ## Known differences with the paper
 
-The shipped configs differ from the paper's text on the following points. For the
-first two, it is not known which value the published runs used.
-
-1. **Neuron threshold $\tau$.** `base_eeg.yaml` sets `growing.statistical_threshold:
-   0.01` (the paper's value) and `growing.numerical_threshold: 1.0e-5`. The growth
-   step reads neither key. It uses
-   `growing.compute_optimal_updates_kwargs.statistical_threshold` = $10^{-3}$ and
-   `growing.compute_optimal_updates_kwargs.numerical_threshold` = $10^{-6}$ from
-   `growing/compute_optimal_updates_kwargs/fogro.yaml`. With $\tau = 10^{-3}$, a
-   growth step can keep more neurons than with the paper's $\tau = 0.01$. The key
-   `growing.use_projected_gradient` of `base_eeg.yaml` is not read either; the
-   projection is enabled anyway, by
-   `growing.compute_optimal_updates_kwargs.use_projection: true`.
-2. **Band-pass filter.** The configs use 1 to 40 Hz (`dataset_config.fmax: 40`). The
-   paper states 1 to 45 Hz.
-3. **Length of training of the GLL-CNN.** The paper describes the 300-step growth
+The shipped configs differ from the paper's text on the following points.
+1. **Length of training of the GLL-CNN.** The paper describes the 300-step growth
    phase (60 growth steps) and does not state any training after it. The config
    adds 300 epochs after it (`schedule.training_steps_after_growth: 300`), which
    early stopping can shorten.
-4. **Final width of the head.** With 60 growth steps of at most 10 neurons, the
-   shipped schedule allows up to 610 hidden neurons. Fig. 5 of the paper shows final
-   widths that stop at 60. The paper's own description (10 initial neurons, at most
-   10 per step, 60 growth steps) does not explain this ceiling either.
-5. **Settings the paper does not state.** These are the batch size (128), AMSGrad,
-   the learning-rate schedule of `eeg_full` (×0.2 at epochs 30, 60, 90), the
-   300 epochs after growth and the seed (0). The paper mentions early stopping only
-   for the GLL-CNN. In agronomy, early stopping also applies to `eeg_full`, so the
-   CNN can stop before its 300 epochs.
-6. **Data for the growth statistics.** The paper computes the new neurons "on a
-   subset of the training set". The config uses all training batches
-   (`growing.batch_limit: -1`), for the statistics and for the line search.
-7. **Calibration sizes.** The sweep also runs `ncal` = 5 and 6 (5/15 and 6/15 of the
-   data for training), which the paper does not report.
-8. **Parameter count.** The shipped CNN has 28 406 parameters; the paper reports
-   28 353. The layers match Fig. 2.
-9. **Participants.** The dataset and the sweep have 24 participants. Fig. 5 of the
-   paper shows 20 of them (P1, P10, P17 and P23 are absent). The text does not say
-   over which participants the averages are taken.
-10. **Mean accuracy of the CNN.** The paper gives two values: 0.83 in Sec. III-B and
-    0.853 in Sec. III-C.
+2. **Some participants are removed in the paper results** Due to the first nature of the work in the paper (pretraining on 20 participants to test on 4 unseen participants), participants P1, P10, P17 and P23 were removed in the paper's results. Here the sweep take by defaults all the participants.
 
-To follow the paper's text on the first two points, add these overrides (they
-compose, but they have not been run):
-
-```bash
-uv run agronomy --config-name eeg_growth -m '++dataset_config.ncal=4' \
-    dataset_config.fmax=45 \
-    growing.compute_optimal_updates_kwargs.statistical_threshold=0.01
-```
 
 Further limitations of the EEG code:
 
