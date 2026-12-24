@@ -16,9 +16,13 @@ What's new
 Develop branch
 --------------
 
+- Reproduction of the experiments GradMax and EEG IJCNN 2026 (Sébastien Velut).
+- Improvement of the config file hyperparameters(Sébastien Velut).
+
 Enhancements
 ~~~~~~~~~~~~
 
+- Improved documentation and examples (Sébastien Velut).
 - Initial package structure, port of the internal ``hydra_script`` train-and-grow
   experiments (Théo Rudkiewicz).
 

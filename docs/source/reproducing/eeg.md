@@ -18,10 +18,6 @@ size. Two configs ship with agronomy:
 
 The other models of the paper (DAG-CNN, TS-LDA, GREEN) are not shipped.
 
-:::{note}
-The full sweeps described below have correspond to the paper's results (in part {ref}`eeg-paper-results`) and the replicated one with agronomy (in part {ref}`eeg-agronomy-results`)
-:::
-
 ## What is reproduced
 
 ### Task and data
@@ -234,7 +230,7 @@ plain stimuli). The paper uses the Ricker condition.
 Agronomy does not download this dataset. The loader reads one EEGLAB recording per
 participant, `P<n>_dryburst100.set` together with its data file
 `P<n>_dryburst100.fdt`, from `dataset_config.path`. This path defaults to
-`$AGRONOMY_DATA_DIR/Dry_Ricker/`, and `AGRONOMY_DATA_DIR` defaults to `./data`:
+`$AGRONOMY_DATA_DIR/Dry_Ricker/`, and `AGRONOMY_DATA_DIR` defaults to `${oc.env:AGRONOMY_DATA_DIR,./data}`:
 
 ```text
 $AGRONOMY_DATA_DIR/
@@ -261,7 +257,7 @@ package `agronomy_eeg`. The other ones are imported with
 by the `eeg` dependency group. In the clone of {ref}`reproducing-setup`:
 
 ```bash
-uv sync --group eeg                  # add `--extra slurm` for the SLURM launcher
+uv sync --group eeg --extra wand   # add `--extra slurm` for the SLURM launcher
 ```
 
 The commands below run through `uv run`. Without the `eeg` group, the EEG configs
@@ -331,7 +327,7 @@ uv run agronomy --config-name eeg_growth -m '++dataset_config.ncal=4' \
   `tracker=none` to change the tracker.
 - **MLflow** (optional tracker) writes to the SQLite store
   `$AGRONOMY_OUTPUT_DIR/mlflow/mlflow.db`, with artifacts (models, logs, growth
-  schedule) in `$AGRONOMY_OUTPUT_DIR/mlflow/mlruns/`. The experiment is `eeg-final`.
+  schedule) in `$AGRONOMY_OUTPUT_DIR/mlflow/mlruns/`. The experiment is `eeg-final`. Use `tracker=mlflow` or `tracker=none` to change the tracker.
   The runs are named `growth-<ncal>-<participant>` (`eeg_growth`) and
   `cnn-<ncal>-<participant>` (`eeg_full`). Browse them with
   `uv run mlflow ui --backend-store-uri sqlite:///$AGRONOMY_OUTPUT_DIR/mlflow/mlflow.db`
@@ -374,7 +370,7 @@ The paper also reports:
 (eeg-agronomy-results)=
 ## Results reported with agronomy
 :::{important}
-These are the agronomy's results. They use the split with `ncal` = 4 and report the window-level test balanced accuracy, averaged over participants. ± correspond to the standard deviation over participants.
+These are agronomy's results. They use the split with `ncal` = 4 and report the window-level test balanced accuracy, averaged over participants. ± corresponds to the standard deviation over participants.
 :::
 
 | Model | statistical threshold | Mean balanced accuracy |
@@ -384,14 +380,14 @@ These are the agronomy's results. They use the split with `ncal` = 4 and report 
 | GLL-CNN | 0.1 | 84.2 ± 6.1 |
 
 
-with the same participants removed (P1, P10, P17 and P23) as done in the paper:
+with the same participants removed (P1, P10, P17 and P23) as done in the paper, i.e. 20 participants in total:
 | Model | statistical threshold | Mean balanced accuracy |
 |---|---|---|
 | GLL-CNN | 0.01 | 84.0 ± 6.2 |
 | CNN | --- | 84.4 ± 6.3 |
 | GLL-CNN | 0.1 | 84.5 ± 6.0 |
 
-The software versions of these runs are in {ref}`eeg-versions`.
+The software versions of these runs are in {ref}`eeg-versions`. In opposition of the paper's claim, the GLL-CNN results are now similar to the CNN results (no statistical difference).
 
 (eeg-versions)=
 ## Software versions
@@ -403,8 +399,8 @@ installed from git, so their commit is the one `uv.lock` pins.
 
 | Results | Date | agronomy | gromo | StarVEP_eeg_functions | Python, PyTorch, MNE, pyRiemann, NumPy |
 |---|---|---|---|---|---|
-| Paper (IJCNN 2026) | *to fill* | not used (code before agronomy) | *to fill* | *to fill* | *to fill* |
-| {ref}`eeg-agronomy-results` | 2026-12-18 (environment recorded) | 0.1.0.dev0, commit `1fe53ff` + uncommitted changes | 0.3.0.dev0, [sebVelut/gromo](https://github.com/sebVelut/gromo) branch `fix/conv-in-extension-tensor-s-shape`, commit `0a4abfd` | 0.0.1, commit `72774cd` | 3.11.7, 2.15.0, 1.11.0, 0.12, 2.4.6 |
+| Paper (IJCNN 2026) | 2026-01-26 | not used | 0.0.1 | 0.0.1, commit `72774cd` | 3.11.7, 2.7.0, 1.11.0, 0.10, 2.4.4 |
+| {ref}`eeg-agronomy-results` | 2026-12-18 | 0.1.0.dev0, commit `1fe53ff` | 0.3.0.dev0, commit `0a4abfd` | 0.0.1, commit `72774cd` | 3.11.7, 2.15.0, 1.11.0, 0.12, 2.4.6 |
 
 To print these versions in the clone:
 
@@ -427,7 +423,7 @@ The shipped configs differ from the paper's text on the following points.
    phase (60 growth steps) and does not state any training after it. The config
    adds 300 epochs after it (`schedule.training_steps_after_growth: 300`), which
    early stopping can shorten.
-2. **Some participants are removed in the paper results** Due to the first nature of the work in the paper (pretraining on 20 participants to test on 4 unseen participants), participants P1, P10, P17 and P23 were removed in the paper's results. Here the sweep take by defaults all the participants.
+2. **Some participants are removed in the paper results** The paper's protocol held out P1, P10, P17 and P23 as unseen participants for a pre-training experiment, so its results exclude them. Here the sweep take by defaults all the participants.
 
 
 Further limitations of the EEG code:

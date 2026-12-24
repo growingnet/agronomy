@@ -120,25 +120,52 @@ In agronomy, these choices are made by the `growing=gradmax` group:
 ## Mapping of the paper's setup to the configs
 
 The values below are those of `gradmax_wrn.yaml` and `gradmax_vgg.yaml`, after
-composition. "Reference" means the reference implementation.
+composition. For VGG-11, they also include the overrides of {ref}`VGG-11 overrides <gradmax-vgg-overrides>`,
+which bring the network, the weight decay and the data pipeline closer to the reference.
+The WRN-28-1 runs use the configs without overrides. "Reference" means the reference
+implementation.
 
 **Model, data and optimisation**
 
 | Setting | Paper / reference | Agronomy | Config key |
 |---|---|---|---|
 | Seed width | 1/4 of the target width (`block_width_multiplier=0.25` for WRN, `width_multiplier=0.25` for VGG) | `0.25` (for VGG, only some layers are reduced, see {ref}`gradmax-deviations`) | `model.reduction_factor` |
-| WRN architecture | WRN-28-1: stem conv, 3 stages of 4 pre-activation basic blocks, widths 16/32/64, resolution 32→16→8, no dropout | gromo pre-activation ResNet: 3 stages of 4 blocks, widths 16/32/64, resolution **32→32→16**, no dropout; 94 650 parameters at the seed and 367 674 at full width (CIFAR-10) | `model=wrn28_1_dropout`, `model.dropout_rate: 0.0` |
-| VGG architecture | 8 convolutions, downsampling with stride-2 convolutions, classifier = one stride-2 $3 \times 3$ convolution | 8 convolutions with MaxPool after each stage, one linear classifier; 2 367 946 parameters at the seed and 9 225 610 at full width (CIFAR-10) | `model=vgg11`, `model.number_of_fc_layers: 1` |
+| WRN architecture | WRN-28-1: stem conv, 3 stages of 4 pre-activation basic blocks, widths 16/32/64, resolution 32→16→8, no dropout | gromo pre-activation ResNet: 3 stages of 4 blocks, widths 16/32/64, resolution **32→32→16**, no dropout; 94 650 parameters at the seed and 367 674 at full width (CIFAR-10). `+model.skip_first_downsample=false` gives 32→16→8, but the WRN runs do not use it | `model=wrn28_1_dropout`, `model.dropout_rate: 0.0` |
+| VGG architecture | 8 convolutions without bias; the first convolution of stages 2 to 5 has stride 2 (no MaxPool); classifier = one stride-2 $3 \times 3$ convolution | 8 convolutions without bias; the first convolution of stages 2 to 5 has stride 2; one MaxPool after the last stage, then one linear classifier without bias; 2 366 144 parameters at the seed and 9 222 848 at full width (CIFAR-10) | `model=vgg11`, `model.number_of_fc_layers: 1`, `+model.downsampling=stride`, `+model.use_bias=false` |
 | Normalisation layers | VGG: none. WRN: none between the two convolutions of a block, but the pre-activation BatchNorm of each block and the final BatchNorm are kept | none in either network | `model.normalization: null` |
 | Activation | ReLU, with `relu1` ($f'(0)=1$) after every grown layer | `relu_derivative_one_at_zero` after every layer | `model.activation` |
 | Optimiser | SGD, Nesterov momentum 0.9 | same | `optimizer=sgd_nesterov` |
 | Learning rate | 0.1 (WRN), 0.05 (VGG), from the paper's sweep on the baselines | 0.1 / 0.05 | `optimizer.lr` |
-| Weight decay | L2 penalty $\lambda \lVert w \rVert^2$ added to the loss, $\lambda = 2 \times 10^{-4}$, so the gradient term is $2\lambda w$ | $4 \times 10^{-4}$: PyTorch's `weight_decay` adds $\lambda' w$ to the gradient, so $\lambda' = 2\lambda$ | `optimizer.weight_decay` |
-| LR schedule | cosine decay to 0 over the 78 000 iterations, updated at every iteration, no warm-up | `CosineAnnealingLR` with `eta_min: 0` and `T_max: 214`, updated once per SGD step (see below) | `lr_scheduler=cosine_annealing`, `lr_scheduler.scheduler_object.T_max` |
+| Weight decay | WRN: L2 penalty $\lambda \lVert w \rVert^2$ added to the loss, $\lambda = 2 \times 10^{-4}$, so the gradient term is $2\lambda w$. VGG: none, since `baseline_small_vgg.py` replaces `config.model` and `l2_coef` falls back to its default, 0 | WRN: $4 \times 10^{-4}$, since PyTorch's `weight_decay` adds $\lambda' w$ to the gradient, so $\lambda' = 2\lambda$. VGG: 0 | `optimizer.weight_decay` (VGG: `optimizer.weight_decay=0`) |
+| LR schedule | cosine decay to 0 over the 78 000 iterations, updated at every iteration, no warm-up | `CosineAnnealingLR` with `eta_min: 0` and `T_max: 207` for VGG and `T_max: 214` for WRN, updated once per SGD step (see below) | `lr_scheduler=cosine_annealing`, `lr_scheduler.scheduler_object.T_max` |
 | Batch size | 128 | 128 | `general.batch_size` |
 | Train / validation | the full 50 000 training images; test accuracy reported, no model selection | no validation split | `dataset_config.split_train_val: 0.0` |
-| Augmentation | 2-pixel zero padding, random $32 \times 32$ crop, horizontal flip; pixels scaled to $[0, 1]$ | 4-pixel reflect padding, random crop, horizontal flip, per-channel mean/std normalisation | `dataset_config=cifar10` or `cifar100` (`transforms.augmented`) |
+| Augmentation | 2-pixel zero padding, random $32 \times 32$ crop, horizontal flip; pixels scaled to $[0, 1]$ | VGG: same as the reference (no mean/std normalisation, on the training and test sets). WRN: 4-pixel reflect padding, random crop, horizontal flip, per-channel mean/std normalisation | `dataset_config=cifar10` or `cifar100` (`transforms.augmented`, `transforms.standard`); VGG overrides below |
 | Seeds | 3 seeds per setting | 0, 1, 2 | `general.seed` |
+
+(gradmax-vgg-overrides)=
+**VGG-11 overrides**
+
+These overrides are not in `gradmax_vgg.yaml`: add them to every VGG-11 command, grown
+models and baselines alike to be closer to the gradmax paper.
+
+```bash
+T=dataset_config.transforms
+PAPER=(+model.downsampling=stride +model.use_bias=false optimizer.weight_decay=0
+  $T.augmented.transforms.0.padding=2 $T.augmented.transforms.0.padding_mode=constant
+  "$T.augmented.transforms.3.mean=[0,0,0]" "$T.augmented.transforms.3.std=[1,1,1]"
+  "$T.standard.transforms.1.mean=[0,0,0]" "$T.standard.transforms.1.std=[1,1,1]")
+uv run agronomy --config-name gradmax_vgg "${PAPER[@]}"
+```
+
+- `+model.downsampling=stride` replaces each MaxPool between two stages by a stride of 2
+  in the first convolution of the next stage. gromo keeps the MaxPool after the last
+  stage, since its classifier is a linear layer.
+- `+model.use_bias=false` removes the biases of the convolutions and of the classifier.
+- The transform indices refer to the lists of the CIFAR-10 and CIFAR-100 configs:
+  `augmented.transforms.0` is the `RandomCrop`, and `augmented.transforms.3` and
+  `standard.transforms.1` are the `Normalize` of the training and test sets. A mean of 0
+  and a standard deviation of 1 leave the pixels in $[0, 1]$.
 
 **Growth**
 
@@ -149,11 +176,11 @@ composition. "Reference" means the reference implementation.
 | Batch for $\Gamma_\ell$ | one training minibatch of 128 | one batch of 128 | `growing.batch_limit: 1` (in `growing/gradmax.yaml`) |
 | Layers grown per step | all shrunk layers at once | all growable layers at once | `schedule.layer_order: [-1]` |
 | Neurons per layer and step | 1/4 of the seed width | $(M_\ell^{\text{target}} - M_\ell^{\text{seed}}) / G$, rounded down | `growing.planned_growing_steps` (set to `schedule.growth_steps_per_layer`) |
-| Start of growth | iteration 10 000 | after $W + e = 32.4$ epochs (iteration 12 636) | `schedule.growth_warmup_steps: 26` |
+| Start of growth | iteration 10 000 | WRN28: after $W + e = 32.4$ epochs (iteration 12 636); VGG: after $W + e = 25.4$ epochs (iteration 9906) | `26` for WRN and `schedule.growth_warmup_steps: 19` for VGG |
 | Spacing | 2 500 iterations | $e = 6.4$ epochs (2 496 iterations) | `schedule.epochs_between_growth: 6.4` |
 | Number of growth steps | 12 | $G = 12$ | `schedule.growth_steps_per_layer: 12` |
 | Training after the last growth | 40 500 iterations (≈103.8 epochs) | $A = 104$ epochs (40 560 iterations) | `schedule.training_steps_after_growth: 104` |
-| Total training | 200 epochs (78 000 iterations) | 206.8 epochs (80 652 iterations) | follows from the four values above |
+| Total training | 200 epochs (78 000 iterations) | 206.8 epochs (80 652 iterations) for WRN and 199.8 epochs (77 922) for VGG | follows from the four values above |
 
 ### From iterations to epochs
 
@@ -227,6 +254,7 @@ uv run agronomy --config-name gradmax_vgg -m dataset_config=cifar10,cifar100 gen
 
 The paper reports VGG-11 on CIFAR-10 only, so `dataset_config=cifar10 general.seed=0,1,2`
 is enough to compare with Table 1.
+To reproduce as close as possible the paper's results, you should add the options described in {ref}`VGG-11 overrides <gradmax-vgg-overrides>`.
 
 (gradmax-baselines)=
 ### Baselines
@@ -264,6 +292,7 @@ For VGG-11, use the same no-growth overrides with `--config-name gradmax_vgg` an
 
 The runs keep the run names of the grown models (for example `WRN-28-1-cifar10-seed0`),
 so the commands above put them in separate experiments with `tracker.experiment_name`.
+To reproduce as close as possible the paper's results, you should add the options described in {ref}`VGG-11 overrides <gradmax-vgg-overrides>`.
 
 ### On a SLURM cluster
 
@@ -369,8 +398,13 @@ Unless stated otherwise, the effect of these deviations has not been measured.
 - **Initialisation.** The reference uses He-normal initialisation (fan-in) for every
   convolution. gromo's ResNet keeps PyTorch's default initialisation, whose standard
   deviation is about 0.41 times the He-normal one. gromo's VGG uses Kaiming-normal
-  initialisation with fan-out. In a network without normalisation, the initial scale can
-  matter.
+  initialisation with fan-out. In a network without normalisation, the initial scale can matter.
+- **WRN-28-1 normalisation.** The paper's "networks without batch norm" are, in the
+  reference code (`normalization_type='none'`), networks without the BatchNorm between
+  the two convolutions of a block. The pre-activation BatchNorm of every block and the
+  final BatchNorm are kept. `model.normalization: null` removes all of them, so
+  agronomy's WRN has no normalisation layer at all. This changes the baselines as much
+  as the grown models.
 
 #### Fixed deviations
 - **VGG-11 downsampling and classifier.** The reference network has no MaxPool: it
@@ -380,12 +414,6 @@ Unless stated otherwise, the effect of these deviations has not been measured.
   of 32, 16 and 8. The parameter count is the same, but the activations, and hence the
   compute, of stages 2 and 3 are 4 times larger. Add `+model.skip_first_downsample=false`
   to obtain the 32→16→8 network of the paper.
-- **WRN-28-1 normalisation.** The paper's "networks without batch norm" are, in the
-  reference code (`normalization_type='none'`), networks without the BatchNorm between
-  the two convolutions of a block. The pre-activation BatchNorm of every block and the
-  final BatchNorm are kept. `model.normalization: null` removes all of them, so
-  agronomy's WRN has no normalisation layer at all. This changes the baselines as much
-  as the grown models.
 
 
 ### Growth
@@ -400,7 +428,7 @@ Unless stated otherwise, the effect of these deviations has not been measured.
 - **Growth timing and length.** As explained in the previous section, the shipped
   schedule grows about one spacing (2 600 iterations) later than the reference at every
   step, and trains for 206.8 epochs instead of 200. The paper's schedule ablation (on ImageNet)
-  finds earlier growth better. Adding `schedule.growth_warmup_steps=19
+  finds earlier growth better. For VGG, Adding `schedule.growth_warmup_steps=19
   lr_scheduler.scheduler_object.T_max=207` gives growth at iterations 9 906 to 37 362 and
   77 922 iterations in total (199.8 epochs).
 
@@ -417,4 +445,4 @@ Unless stated otherwise, the effect of these deviations has not been measured.
 #### Fixed deviations
 - **Data pipeline.** The padding (4 pixels, reflect instead of 2 pixels, zeros) and the
   per-channel mean/std normalisation of the inputs differ from the reference (see the
-  table). The effect is expected to be small. Add `dataset_config.transforms.augmented.transforms.0.padding=2` to fix it.
+  table). The effect is expected to be small. Add `dataset_config.transforms.augmented.transforms.0.padding=2` and `dataset_config.transforms.augmented.transforms.0.padding_mode=constant` to fix it.

@@ -77,8 +77,7 @@ members = ["use_cases/*"]
 
 [tool.uv.sources]
 # Latest gromo main. The published metadata only says "gromo" (PyPI).
-# gromo = { git = "https://github.com/growingnet/gromo", branch = "main" }
-gromo = { git = "https://github.com/sebVelut/gromo", branch = "fix/conv-in-extension-tensor-s-shape" }
+gromo = { git = "https://github.com/growingnet/gromo", branch = "main" }
 agronomy-eeg = { workspace = true }
 
 [build-system]

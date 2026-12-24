@@ -20,7 +20,7 @@ defaults:
 # Where datasets are read from / downloaded to, and where outputs (Hydra run
 # directories, MLflow store) are written. Set them with environment variables.
 paths:
-  data_dir: ${oc.env:HOME}/datasets
+  data_dir: ${oc.env:AGRONOMY_DATA_DIR,./data}
   output_dir: ${oc.env:AGRONOMY_OUTPUT_DIR,./outputs}
 
 # Training parameters
