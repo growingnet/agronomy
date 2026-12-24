@@ -3,7 +3,7 @@
 name: dry-ricker
 path: "${paths.data_dir}/Dry_Ricker/"
 fmin: 1
-fmax: 40
+fmax: 45
 window_size: 0.35
 sample_freq: 500
 fps: 60

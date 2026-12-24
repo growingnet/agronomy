@@ -4,7 +4,9 @@ defaults:
   - override optimizer: adam
   - override metric: eeg_custom
   - override model: eeg_cnn
+  - override tracker: wandb
   - _self_
+
 
 tracker:
   experiment_name: "eeg-final"
@@ -29,7 +31,8 @@ schedule:
   training_steps_after_growth: 300
 
 growing:
-  statistical_threshold: 0.01
+  compute_optimal_updates_kwargs:
+    statistical_threshold: 0.01
   numerical_threshold: 1.0e-5
   batch_limit: -1
   use_projected_gradient: true
