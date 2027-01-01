@@ -18,6 +18,6 @@ jobs:
   check-whats-new:
     runs-on: ubuntu-latest
     steps:
-      - uses: tarides/changelog-check-action@v4
+      - uses: tarides/changelog-check-action@v5
         with:
           changelog: docs/source/whats_new.rst
